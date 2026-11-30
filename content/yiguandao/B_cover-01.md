@@ -1,5 +1,5 @@
 ---
-title: Cover
+title: Cover (front)
 weight: 1
 ---
 

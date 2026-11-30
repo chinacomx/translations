@@ -1,5 +1,5 @@
 ---
-title: Back Cover
+title: Cover (back)
 weight: 48
 ---
 
