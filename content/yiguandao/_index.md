@@ -1,12 +1,12 @@
 ---
 bookCollapseSection: true
 type: docs
-title: Yiguandao is the Way of Harming People 一貫道是害人道 (1951?)
+title: Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)
 ---
 
-# Yiguandao is the Way of Harming People 一貫道是害人道 (1951?)
+# Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)
 
-_Yiguandao is the Way of Harming People _ 一貫道是害人道, edited and published by Zhonggong Shanxisheng weiyuan xuanchuanbu 中共山西省委員宣傳部編印, translated by Nikolas Broy, 1951?.[^1]
+_Yiguandao is the Way of Harming People_ 一貫道是害人道, edited and published by Zhonggong Shanxisheng weiyuan xuanchuanbu 中共山西省委員宣傳部編印, translated by Nikolas Broy, 1951/1953.[^1]
 
 ___
 <p style="text-align: right;"><i>translation and introduction: 26 October 2026</i></p>
