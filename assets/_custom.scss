@@ -7,7 +7,12 @@
 .footnotes {
   font-size: 0.83rem;
   line-height: 1.45;
-  color: var(--gray-700, #2b2828);
+  color: var(--body-font-color);
+  opacity: 0.85;
+
+  hr {
+    border-color: var(--gray-200);
+  }
 
   ol {
     padding-left: 1.25rem;
