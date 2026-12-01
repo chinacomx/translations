@@ -13,7 +13,7 @@ All translations are available for browsing and/or reading for free on this webs
 
 ## List of ChinaComx Translations
 
-As of today, we have published twenty-three translations of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
+As of today, we have published twenty-six translations of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
 
 ### 1. Works adapted from classics of Chinese literature
 
@@ -26,6 +26,8 @@ As of today, we have published twenty-three translations of various types of lia
 - _A Pair of Tweezers_ 一把镊子 (1981) is a one-paged lianhuanhua strip adaptation of an equally short story about Lu Xun: read the English translation [here](https://chinacomx.github.io/translations/tweezers/);
 
 - _Diary of a Madman_ 狂人日记 (1981) is the first lianhuanhua adaptation of Lu Xun's foundational text of modern Chinese literature: read the English translation [here](https://chinacomx.github.io/translations/kuangrenriji/);
+
+- _Stories from the Studio: A Ying_ 聊斋故事：阿英 (1983) is a lianhuanhua adaptation of one of Pu Songling's ghost stories from the _Strange Tales from a Chinese Studio_: read the English translation [here](https://chinacomx.github.io/translations/aying/);
 
 - _Nezha Wreaks Havoc in the East Sea_ 哪吒闹东海 (1985) is part three of a fifteen-part 1980s lianhuanhua adaptaion of the famous legend: read the English translation [here](https://chinacomx.github.io/translations/nezha/);
 
@@ -65,7 +67,11 @@ As of today, we have published twenty-three translations of various types of lia
 
 - _My Uncle Jules_ 我的叔叔于勒 (1980) is a lianhuanhua strip adapting a short story by Guy de Maupassant that probably every schoolchild in China was made to read in class: read the English translation [here](https://chinacomx.github.io/translations/uncle/);
 
+- - _Wie Emil einen Dieb fing_ 埃米尔捕盗记 (1983) is a lianhuanhua adaptation of Erich Kästner's children's novel _Emil und die Detektive_: read the German translation [here](https://chinacomx.github.io/translations/emil/);
+
 ### 5. Contemporary lianhuanhua
+
+- _Künga Gyeltsen and Chenghua Monastery_ 棍噶扎拉参与承化寺 (2009) is a volume from the state-sponsored Xinjiang Illustrated History Series, telling the story of a Qing-era Buddhist lama and the monastery he founded among the Mongols of Xinjiang: read the English translation [here](https://chinacomx.github.io/translations/chenghuasi/);
 
 - _The Legend of Bing Conglin_ 冰聪林传奇 (2024) is an ongoing contemporary fantasy lianhuanhua serialised on the Xiaohongshu platform: read the English translation [here](https://chinacomx.github.io/translations/bingconglin/).
 
