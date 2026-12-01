@@ -13,7 +13,7 @@ All translations are available for browsing and/or reading for free on this webs
 
 ## List of ChinaComx Translations
 
-As of today, we have published twenty-two translations of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
+As of today, we have published twenty-three translations of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
 
 ### 1. Works adapted from classics of Chinese literature
 
@@ -32,6 +32,8 @@ As of today, we have published twenty-two translations of various types of lianh
 - _Nach der Reise in den Westen_ 后西游记 (1989) is a late-1980s adaptation of one of the Qing-era sequels to the Ming-era novel _Journey to the West_: read the German translation [here](https://chinacomx.github.io/translations/houxiyouji/);
 
 ### 2. Tales of youth and socialist-patriotic ideals
+
+- _Yiguandao is the Way of Harming People_ 一貫道是害人道 (1951/1953), an early-PRC artifact from a time of campaigns targeting sects and secret societies, this one aimed at the Yiguandao: read the English translation [here](https://chinacomx.github.io/translations/yiguandao/);
 
 - _The Degeneration of Young Li Changkuan_ 靑年李長寬的堕落 (1956) offers a meta-narrative about the harmful influence of reading the wrong type of lianhuanhua—presented in lianhuanhua form: read the English translation [here](https://chinacomx.github.io/translations/lichangkuan/);
 
