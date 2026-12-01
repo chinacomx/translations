@@ -1,6 +1,6 @@
 {
-  "name": "ChinaComx Translations",
-  "short_name": "ChinaComx Translations",
+  "name": "ChinaComx: Translations",
+  "short_name": "ChinaComx: Translations",
   "start_url": "/translations/",
   "scope": "/translations/",
   "display": "standalone",
