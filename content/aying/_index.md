@@ -8,7 +8,7 @@ title: "Stories from the Studio: A Ying 聊斋故事：阿英 (1983)"
 
 *Stories from the Studio: A Ying* 聊斋故事：阿英, based on the story by Pu Songling 蒲松龄, adapted by Wang Wenshu 王文姝, illustrated by Xie Zhigao 谢志高, translated by Niklas Born, Tianjin: Tianjin People’s Fine Arts Publishing House, 1983.[^1]
 ___
-<p style="text-align: right;"><i>translation and introduction: 1 December 2026</i></p>
+<p style="text-align: right;"><i>translation and introduction: 2 December 2026</i></p>
 
 ## Introductory note
 

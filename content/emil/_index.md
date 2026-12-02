@@ -11,7 +11,7 @@ ___
 <p style="text-align: right;"><i>translation and introduction: 2 December 2026</i></p>
 
 ## Einführung zum Text
-Lena Henningsen und Niklas Born
+Niklas Born und Lena Henningsen
 
 *Emil und die Detektive* wurde 1929 von Erich Kästner verfasst. Die Geschichte handelt von einem Schüler, der einen Dieb in Berlin verfolgt, nachdem dieser ihm sein Geld gestohlen hatte. Emil organisiert sich auf eigene Faust mit anderen Kindern und fasst den Dieb schließlich. Er bekommt nicht nur das Geld zurück, sondern erhält zudem eine Belohnung, da der Dieb zuvor eine Bank überfallen hatte.
 
