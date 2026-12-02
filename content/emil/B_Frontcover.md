@@ -6,10 +6,7 @@ weight: 1
 
 {{% columns %}}
 
-埃米尔捕盗记
-
-<--->
-
-Emil und die Detektive / Wie Emil einen Dieb fing
+- <h3><b>埃米尔捕盗记</h3></b>
+- <h3><b>Wie Emil einen Dieb fing</h3></b>
 
 {{% /columns %}}
