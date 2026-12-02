@@ -6,10 +6,10 @@ weight: 1
 
 {{% columns %}}
 
-聊斋故事：阿英
+<h3><b>聊斋故事：阿英</h3></b>
 
 <--->
 
-Stories From the Studio: A Ying
+<h3><b>Stories From the Studio: A Ying</h3></b>
 
 {{% /columns %}}

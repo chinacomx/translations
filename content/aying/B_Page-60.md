@@ -6,10 +6,10 @@ weight: 63
 
 {{% columns %}}
 
-六十 嫂嫂坚持留阿芙过夜，可是天未大亮，阿芙已不见了。
+六十&emsp;  嫂嫂坚持留阿芙过夜，可是天未大亮，阿芙已不见了。
 
 <--->
 
-60 Her sister-in-law insisted that A Ying stay the night, but before it was fully light outside, A Ying had already disappeared.
+60&emsp;  Her sister-in-law insisted that A Ying stay the night, but before it was fully light outside, A Ying had already disappeared.
 
 {{% /columns %}}

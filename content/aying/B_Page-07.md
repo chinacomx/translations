@@ -6,10 +6,10 @@ weight: 10
 
 {{% columns %}}
 
-七 秦娘子推却不过，只得低声唱了一支小曲。甘玉只觉燕语莺声，清新悦耳，十分动听。唱罢，众女子无不叹赏。
+七&emsp;  秦娘子推却不过，只得低声唱了一支小曲。甘玉只觉燕语莺声，清新悦耳，十分动听。唱罢，众女子无不叹赏。
 
 <--->
 
-7 Lady Qin could not decline. She could only quietly sing a short tune. To Gan Yu, the voice sounded like the twittering of a swallow or the song of an oriole. It was fresh, melodic and very pleasant to the ear. All the women sighed in admiration after the song was over.
+7&emsp;  Lady Qin could not decline. She could only quietly sing a short tune. To Gan Yu, the voice sounded like the twittering of a swallow or the song of an oriole. It was fresh, melodic and very pleasant to the ear. All the women sighed in admiration after the song was over.
 
 {{% /columns %}}

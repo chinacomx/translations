@@ -6,7 +6,7 @@ weight: 2
 
 {{% columns %}}
 
-阿英\
+__阿英__\
 原著：蒲松龄\
 改变：王文姝\
 绘画：谢志高\
@@ -14,7 +14,7 @@ weight: 2
 
 <--->
 
-A Ying\
+__A Ying__\
 Original Author: Pu Songling\
 Adaptation: Wang Wenshu\
 Illustrations: Xie Zhigao\

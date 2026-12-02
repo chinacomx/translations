@@ -6,10 +6,10 @@ weight: 42
 
 {{% columns %}}
 
-三十九 说罢，转眼之间，阿英化作一只鹦鹉，飞走了。
+三十九&emsp;  说罢，转眼之间，阿英化作一只鹦鹉，飞走了。
 
 <--->
 
-39 Having said this A Ying transformed into a parrot, in the blink of an eye, and flew away.
+39 &emsp; Having said this A Ying transformed into a parrot, in the blink of an eye, and flew away.
 
 {{% /columns %}}

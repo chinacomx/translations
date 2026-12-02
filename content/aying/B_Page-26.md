@@ -6,10 +6,10 @@ weight: 29
 
 {{% columns %}}
 
-二十六 数日后，甘玉出门在外，路上见一女郎，一边走一边流泪。
+二十六&emsp;  数日后，甘玉出门在外，路上见一女郎，一边走一边流泪。
 
 <--->
 
-26 Several days later when Gan Yu was travelling, he saw a woman on the road. She was crying whilst walking.
+26&emsp;  Several days later when Gan Yu was travelling, he saw a woman on the road. She was crying whilst walking.
 
 {{% /columns %}}

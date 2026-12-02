@@ -6,10 +6,10 @@ weight: 67
 
 {{% columns %}}
 
-六十四 甘玉抬头望去，清楚地看到此鸟右足短一指，心里有些纳罕。
+六十四&emsp;  甘玉抬头望去，清楚地看到此鸟右足短一指，心里有些纳罕。
 
 <--->
 
-64 Gan Yu lifted his head to look at the bird and clearly saw that it was missing a toe on its right talon, which perplexed him.
+64&emsp;  Gan Yu lifted his head to look at the bird and clearly saw that it was missing a toe on its right talon, which perplexed him.
 
 {{% /columns %}}

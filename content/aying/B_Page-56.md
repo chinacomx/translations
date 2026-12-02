@@ -6,10 +6,10 @@ weight: 59
 
 {{% columns %}}
 
-五十六 天亮后，方知匪寇将全村抢掠一空，焚烧殆尽，只有甘珏一家人没有遇难。
+五十六&emsp;  天亮后，方知匪寇将全村抢掠一空，焚烧殆尽，只有甘珏一家人没有遇难。
 
 <--->
 
-56 Only after daybreak did they know that bandits looted the village bare, razing it to the ground. Only Gan Jue’s household survived the night.
+56&emsp;  Only after daybreak did they know that bandits looted the village bare, razing it to the ground. Only Gan Jue’s household survived the night.
 
 {{% /columns %}}

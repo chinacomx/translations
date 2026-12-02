@@ -25,7 +25,7 @@ weight: 82
 
 A Ying\
 Original Author: Pu Songling\
-Adaptation: Wang Wenshu\
+Adaptation: Wang Wenzhu\
 Illustrations: Xie Zhigao\
 First Edition: June 1983\
 First Printing: June 1983\
