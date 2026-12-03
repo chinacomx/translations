@@ -5,7 +5,7 @@ type: docs
 # Chinese Comics in Translation
 
 ___
-<p style="text-align: right;"><i>latest update: 1 August 2026</i></p>
+<p style="text-align: right;"><i>latest update: 2 December 2026</i></p>
 
 To provide contemporary readers and researchers with a glimpse into the vast Chinese comic culture, the ChinaComx project continously selects exemplary lianhuanhua from the Mao and early post-Mao years to be published in high-resolution scans alongside a transcription and English or German translations on this webpage. Ranging from book-length standalone stories to one-pagers found in pictorial magazines, we hope that these translations will spur further interest and research into the diverse, relevant and, very often, entertaining medium that was (and is!) lianhuanhua. Each lianhuanhua is also introduced in an approachable but scholarly way by the translator(s).
 
@@ -13,7 +13,7 @@ All translations are available for browsing and/or reading for free on this webs
 
 ## List of ChinaComx Translations
 
-As of today, we have published twenty-three translations of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
+As of today, we have published __twenty-six translations__ of various types of lianhuanhua (two of which are hosted on the MCLC Resource Center); all these titles can be grouped into five thematic categories, but keep in mind that some stories may equally well fit in two categories or more:
 
 ### 1. Works adapted from classics of Chinese literature
 
@@ -26,6 +26,8 @@ As of today, we have published twenty-three translations of various types of lia
 - _A Pair of Tweezers_ 一把镊子 (1981) is a one-paged lianhuanhua strip adaptation of an equally short story about Lu Xun: read the English translation [here](https://chinacomx.github.io/translations/tweezers/);
 
 - _Diary of a Madman_ 狂人日记 (1981) is the first lianhuanhua adaptation of Lu Xun's foundational text of modern Chinese literature: read the English translation [here](https://chinacomx.github.io/translations/kuangrenriji/);
+
+- _Stories from the Studio: A Ying_ 聊斋故事：阿英 (1983) is a lianhuanhua adaptation of one of Pu Songling's ghost stories from the _Strange Tales from a Chinese Studio_: read the English translation [here](https://chinacomx.github.io/translations/aying/);
 
 - _Nezha Wreaks Havoc in the East Sea_ 哪吒闹东海 (1985) is part three of a fifteen-part 1980s lianhuanhua adaptaion of the famous legend: read the English translation [here](https://chinacomx.github.io/translations/nezha/);
 
@@ -65,7 +67,11 @@ As of today, we have published twenty-three translations of various types of lia
 
 - _My Uncle Jules_ 我的叔叔于勒 (1980) is a lianhuanhua strip adapting a short story by Guy de Maupassant that probably every schoolchild in China was made to read in class: read the English translation [here](https://chinacomx.github.io/translations/uncle/);
 
+- _Wie Emil einen Dieb fing_ 埃米尔捕盗记 (1983) is a lianhuanhua adaptation of Erich Kästner's children's novel _Emil und die Detektive_: read the German translation [here](https://chinacomx.github.io/translations/emil/);
+
 ### 5. Contemporary lianhuanhua
+
+- _Künga Gyeltsen and Chenghua Monastery_ 棍噶扎拉参与承化寺 (2009) is a volume from the state-sponsored Xinjiang Illustrated History Series, telling the story of a Qing-era Buddhist lama and the monastery he founded among the Mongols of Xinjiang: read the English translation [here](https://chinacomx.github.io/translations/chenghuasi/);
 
 - _The Legend of Bing Conglin_ 冰聪林传奇 (2024) is an ongoing contemporary fantasy lianhuanhua serialised on the Xiaohongshu platform: read the English translation [here](https://chinacomx.github.io/translations/bingconglin/).
 
