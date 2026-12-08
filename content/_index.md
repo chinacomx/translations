@@ -35,7 +35,7 @@ As of today, we have published __twenty-six translations__ of various types of l
 
 ### 2. Tales of youth and socialist-patriotic ideals
 
-- _Yiguandao is the Way of Harming People_ 一貫道是害人道 (1951/1953), an early-PRC artifact from a time of campaigns targeting sects and secret societies, this one aimed at the Yiguandao: read the English translation [here](https://chinacomx.github.io/yiguandao/);
+- _Yiguandao is the Way of Harming People_ 一貫道是害人道 (1951/1953), an early-PRC artifact from a time of campaigns targeting sects and secret societies, this one aimed at the Yiguandao: read the English translation [here](https://chinacomx.github.io/translations/yiguandao/);
 
 - _The Degeneration of Young Li Changkuan_ 靑年李長寬的堕落 (1956) offers a meta-narrative about the harmful influence of reading the wrong type of lianhuanhua—presented in lianhuanhua form: read the English translation [here](https://chinacomx.github.io/translations/lichangkuan/);
 
