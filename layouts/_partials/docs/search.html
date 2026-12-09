@@ -1,0 +1,5 @@
+{{ if default true .Site.Params.BookSearch }}
+<div class="book-search">
+  <input type="text" id="book-search-input" placeholder="{{ i18n "Search" }}…" aria-label="{{ i18n "Search" }}" readonly />
+</div>
+{{ end }}

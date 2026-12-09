@@ -45,7 +45,7 @@
 {{ end }}
 
 {{ define "menu" }}
-  {{ partial "docs/menu" . }}
+  {{ partialCached "docs/menu" . }}
 {{ end }}
 
 {{ define "header" }}

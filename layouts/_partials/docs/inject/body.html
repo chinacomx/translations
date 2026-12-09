@@ -1,0 +1,428 @@
+<!-- Floating Accessibility Widget (identical to lhhtheory) -->
+<div class="floating-controls" role="region" aria-label="Reading controls">
+  <button id="btn-text-decrease" type="button" aria-label="Decrease text size">A−</button>
+  <button id="btn-text-increase" type="button" aria-label="Increase text size">A+</button>
+  <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode">☽</button>
+  <button id="btn-back-to-top" type="button" aria-label="Back to Top" style="display: none; font-size: 1em;">↑ Top</button>
+</div>
+
+<!-- Unified Search Modal (styled after lhhtheory) -->
+<div id="adv-search-backdrop" class="adv-search-backdrop" hidden>
+  <div class="adv-search-modal" role="dialog" aria-modal="true" aria-labelledby="adv-search-title">
+    <div class="adv-search-header">
+      <h2 id="adv-search-title">Search</h2>
+      <button type="button" id="adv-search-close" class="adv-search-close" aria-label="Close">×</button>
+    </div>
+
+    <div class="adv-search-controls">
+      <div class="adv-search-row">
+        <input type="text" id="adv-search-input" placeholder='Search text, titles, or "exact phrase" (簡/繁)...' autocomplete="off" />
+        <button type="button" id="adv-search-reset" class="adv-search-btn">Reset</button>
+      </div>
+      <div class="adv-search-filters">
+        <select id="adv-search-work" class="adv-search-select" aria-label="Filter by translation">
+          <option value="">— All translations —</option>
+        </select>
+        <label class="adv-search-check">
+          <input type="checkbox" id="adv-search-titles-only" /> Titles only
+        </label>
+      </div>
+      <div id="adv-search-status" class="adv-search-status"></div>
+    </div>
+
+    <div id="adv-search-results" class="adv-search-results">
+      <p class="adv-search-hint">Type keywords or select a translation to search across all pages.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* =========================================================
+     1. FLOATING ACCESSIBILITY WIDGET (matches lhhtheory)
+     ========================================================= */
+  const root = document.documentElement;
+  const body = document.body;
+
+  // Font size (±10% per click, persisted in localStorage)
+  let fontScale = parseFloat(localStorage.getItem("cc-font-scale")) || 1.0;
+  function applyFontScale(val) {
+    fontScale = Math.min(1.6, Math.max(0.8, Math.round(val * 10) / 10));
+    root.style.setProperty("--cc-font-scale", fontScale);
+    localStorage.setItem("cc-font-scale", fontScale);
+  }
+  applyFontScale(fontScale);
+
+  document.getElementById("btn-text-decrease")?.addEventListener("click", () => applyFontScale(fontScale - 0.1));
+  document.getElementById("btn-text-increase")?.addEventListener("click", () => applyFontScale(fontScale + 0.1));
+
+  // Dark mode (persisted in localStorage, respects OS preference initially)
+  const themeBtn = document.getElementById("btn-theme-toggle");
+  const savedDark = localStorage.getItem("darkMode");
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  let isDark = savedDark !== null ? savedDark === "true" : prefersDark;
+
+  function applyTheme(dark) {
+    isDark = dark;
+    body.classList.toggle("dark-mode", dark);
+    body.classList.toggle("light-mode", !dark);
+    if (themeBtn) themeBtn.textContent = dark ? "☀" : "☽";
+    localStorage.setItem("darkMode", String(dark));
+  }
+  applyTheme(isDark);
+
+  themeBtn?.addEventListener("click", () => applyTheme(!isDark));
+
+  // Back to Top button
+  const topBtn = document.getElementById("btn-back-to-top");
+  window.addEventListener("scroll", () => {
+    if (topBtn) topBtn.style.display = window.scrollY > 300 ? "flex" : "none";
+  }, { passive: true });
+  topBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* =========================================================
+     2. KEYBOARD SHORTCUTS (Search & Arrow-Key Navigation)
+     ========================================================= */
+  const backdrop = document.getElementById("adv-search-backdrop");
+
+  function getNavHref(dir) {
+    const rel = document.querySelector(`a[rel="${dir}"]`);
+    if (rel && rel.href) return rel.href;
+
+    const footerRow = document.querySelector(".book-footer .flex.justify-between, .book-footer > div");
+    if (footerRow && footerRow.children.length >= 2) {
+      const slot = dir === "prev" ? footerRow.firstElementChild : footerRow.lastElementChild;
+      const link = slot?.tagName === "A" ? slot : slot?.querySelector("a");
+      if (link && link.href) return link.href;
+    }
+    return null;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && backdrop && !backdrop.hidden) {
+      closeAdvSearch();
+      return;
+    }
+    if (backdrop && !backdrop.hidden) return;
+
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+
+    if (e.key === "/" || e.key === "s") {
+      e.preventDefault();
+      openAdvSearch();
+      return;
+    }
+
+    if (e.key === "ArrowLeft") {
+      const href = getNavHref("prev");
+      if (href) window.location.href = href;
+    } else if (e.key === "ArrowRight") {
+      const href = getNavHref("next");
+      if (href) window.location.href = href;
+    }
+  });
+
+  /* =========================================================
+     3. UNIFIED SEARCH MODAL (Simplified <-> Traditional)
+     ========================================================= */
+  const sidebarInput = document.getElementById("book-search-input");
+  const closeBtn = document.getElementById("adv-search-close");
+  const advInput = document.getElementById("adv-search-input");
+  const workSelect = document.getElementById("adv-search-work");
+  const titlesOnly = document.getElementById("adv-search-titles-only");
+  const resetBtn = document.getElementById("adv-search-reset");
+  const statusEl = document.getElementById("adv-search-status");
+  const resultsEl = document.getElementById("adv-search-results");
+
+  {{- $searchDataFile := printf "%s.search-data.json" .Language.Lang -}}
+  {{- $searchData := resources.Get "search-data.json" | resources.ExecuteAsTemplate $searchDataFile . | resources.Minify | resources.Fingerprint -}}
+  const SEARCH_DATA_URL = "{{ $searchData.RelPermalink }}";
+
+  {{- $workTitles := dict -}}
+  {{- range .Site.Sections -}}
+    {{- $workTitles = merge $workTitles (dict .Section .Title) -}}
+  {{- end -}}
+  const WORK_TITLES = {{ $workTitles | jsonify | safeJS }};
+
+  // Lazy-load OpenCC (Traditional -> Simplified) with a lightweight offline fallback
+  const FALLBACK_T2S = {
+    "連":"连","環":"环","畫":"画","戰":"战","鬥":"斗","無":"无","聲":"声","貫":"贯",
+    "國":"国","黨":"党","員":"员","書":"书","記":"记","傳":"传","說":"说","話":"话",
+    "學":"学","習":"习","農":"农","廠":"厂","會":"会","義":"义","軍":"军","隊":"队",
+    "紅":"红","長":"长","魯":"鲁","鋒":"锋","遊":"游","樓":"楼","夢":"梦","滸":"浒",
+    "裏":"里","裡":"里","為":"为","爲":"为","臺":"台","線":"线","圖":"图","東":"东",
+    "車":"车","馬":"马","風":"风","雲":"云","電":"电","氣":"气","開":"开","關":"关",
+    "門":"门","問":"问","間":"间","見":"见","觀":"观","視":"视","覺":"觉","聽":"听",
+    "買":"买","賣":"卖","錢":"钱","銀":"银","鐵":"铁","鋼":"钢","銅":"铜","鏡":"镜",
+    "頭":"头","臉":"脸","眼":"眼","體":"体","醫":"医","藥":"药","護":"护","衛":"卫",
+    "愛":"爱","親":"亲","兒":"儿","孫":"孙","婦":"妇","媽":"妈","爺":"爷","師":"师",
+    "老":"老","鄉":"乡","村":"村","鎮":"镇","縣":"县","區":"区","省":"省","京":"京",
+    "華":"华","漢":"汉","語":"语","文":"文","詩":"诗","詞":"词","歌":"歌","戲":"戏",
+    "劇":"剧","影":"影","藝":"艺","術":"术","創":"创","作":"作","編":"编","輯":"辑",
+    "出":"出","版":"版","印":"印","刷":"刷","紙":"纸","張":"张","頁":"页","冊":"册",
+    "卷":"卷","集":"集","選":"选","錄":"录","總":"总","結":"结","論":"论","評":"评",
+    "批":"批","判":"判","改":"改","造":"造","建":"建","設":"设","發":"发","展":"展",
+    "動":"动","運":"运","勞":"劳","產":"产","業":"业","經":"经","濟":"济","商":"商",
+    "店":"店","場":"场","市":"市","價":"价","值":"值","資":"资","本":"本","階":"阶",
+    "級":"级","政":"政","治":"治","權":"权","利":"利","法":"法","律":"律","制":"制",
+    "度":"度","組":"组","織":"织","團":"团","領":"领","導":"导","幹":"干","部":"部",
+    "群":"群","眾":"众","萬":"万","千":"千","億":"亿","歲":"岁","年":"年","時":"时",
+    "候":"候","節":"节","氣":"气","歷":"历","史":"史","現":"现","代":"代","舊":"旧",
+    "新":"新","變":"变","化":"化","從":"从","進":"进","退":"退","過":"过","還":"还",
+    "這":"这","個":"个","們":"们","來":"来","去":"去","對":"对","於":"于","與":"与",
+    "給":"给","讓":"让","被":"被","把":"把","將":"将","應":"应","該":"该","當":"当",
+    "須":"须","必":"必","能":"能","夠":"够","可":"可","以":"以","為":"为","因":"因",
+    "所":"所","雖":"虽","然":"然","但":"但","卻":"却","並":"并","且":"且","或":"或",
+    "者":"者","則":"则","即":"即","使":"使","若":"若","如":"如","果":"果","實":"实",
+    "際":"际","真":"真","正":"正","確":"确","錯":"错","誤":"误","壞":"坏","惡":"恶",
+    "害":"害","苦":"苦","難":"难","險":"险","危":"危","急":"急","救":"救","幫":"帮",
+    "助":"助","支":"支","持":"持","擁":"拥","護":"护","保":"保","衛":"卫","抗":"抗",
+    "擊":"击","打":"打","殺":"杀","死":"死","亡":"亡","傷":"伤","痛":"痛","哭":"哭",
+    "笑":"笑","歡":"欢","喜":"喜","樂":"乐","悲":"悲","哀":"哀","怒":"怒","怕":"怕",
+    "驚":"惊","恐":"恐","懼":"惧","敢":"敢","勇":"勇","烈":"烈","士":"士","犧":"牺",
+    "牲":"牲","勝":"胜","敗":"败","功":"功","績":"绩","榮":"荣","譽":"誉","獎":"奖"
+  };
+
+  let t2sConverter = null;
+  const simpToTrad = new Map();
+
+  function fallbackToSimp(str) {
+    let out = "";
+    for (const ch of str) {
+      out += FALLBACK_T2S[ch] || ch;
+    }
+    return out;
+  }
+
+  function toSimp(str) {
+    if (!str) return "";
+    return t2sConverter ? t2sConverter(str) : fallbackToSimp(str);
+  }
+
+  function loadOpenCC() {
+    if (t2sConverter) return Promise.resolve();
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/t2cn.js";
+      script.async = true;
+      script.onload = () => {
+        try {
+          if (window.OpenCC) {
+            t2sConverter = window.OpenCC.Converter({ from: "tw", to: "cn" });
+          }
+        } catch (_) {}
+        resolve();
+      };
+      script.onerror = () => resolve();
+      document.head.appendChild(script);
+    });
+  }
+
+  function registerCorpusChars(str) {
+    for (const ch of str) {
+      const s = toSimp(ch);
+      if (s !== ch) {
+        if (!simpToTrad.has(s)) simpToTrad.set(s, new Set());
+        simpToTrad.get(s).add(ch);
+      }
+    }
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function termToCrossScriptPattern(normTerm) {
+    let pattern = "";
+    for (const ch of normTerm) {
+      const tradSet = simpToTrad.get(ch);
+      if (tradSet && tradSet.size > 0) {
+        const chars = [ch, ...tradSet].map(escapeRegex).join("");
+        pattern += `[${chars}]`;
+      } else {
+        pattern += escapeRegex(ch);
+      }
+    }
+    return pattern;
+  }
+
+  let searchIndex = null;
+
+  function getWorkKey(href) {
+    const clean = (href || "").replace(/^https?:\/\/[^/]+/, "").replace(/^\/translations\//, "/");
+    const parts = clean.split("/").filter(Boolean);
+    return parts.length > 1 ? parts[0] : "general";
+  }
+
+  function getWorkLabel(item) {
+    if (WORK_TITLES[item.work]) return WORK_TITLES[item.work];
+    if (item.work === "general") return "General / Overview";
+    return item.parent || item.work;
+  }
+
+  async function loadIndex() {
+    if (searchIndex) return searchIndex;
+    resultsEl.innerHTML = '<p class="adv-search-hint">Loading search index…</p>';
+    try {
+      const [res] = await Promise.all([fetch(SEARCH_DATA_URL), loadOpenCC()]);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      // Seed fallback pairs into simpToTrad so offline highlighting also works
+      Object.entries(FALLBACK_T2S).forEach(([trad, simp]) => {
+        if (!simpToTrad.has(simp)) simpToTrad.set(simp, new Set());
+        simpToTrad.get(simp).add(trad);
+      });
+
+      searchIndex = data.map((item) => {
+        const title = item.title || "";
+        const href = item.href || item.url || "";
+        const parent = item.parent || "";
+        const content = item.content || "";
+        const work = getWorkKey(href);
+        const workLabel = WORK_TITLES[work] || (work === "general" ? "General / Overview" : parent || work);
+
+        registerCorpusChars(title);
+        registerCorpusChars(workLabel);
+        registerCorpusChars(content);
+
+        return {
+          title,
+          href,
+          parent,
+          content,
+          work,
+          workLabel,
+          normTitle: toSimp(title).toLowerCase(),
+          normWork: toSimp(workLabel).toLowerCase(),
+          normContent: toSimp(content).toLowerCase()
+        };
+      });
+
+      const works = new Map();
+      searchIndex.forEach((d) => {
+        if (!works.has(d.work)) {
+          works.set(d.work, d.workLabel);
+        }
+      });
+      Array.from(works.entries())
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .forEach(([key, label]) => {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = label;
+          workSelect.appendChild(opt);
+        });
+
+      return searchIndex;
+    } catch (err) {
+      resultsEl.innerHTML = `<p class="adv-search-hint">Could not load search index (${err.message}).</p>`;
+      return null;
+    }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function buildSnippet(rawContent, normContent, normTerms) {
+    if (!rawContent) return "";
+    let idx = -1;
+    for (const t of normTerms) {
+      const pos = normContent.indexOf(t);
+      if (pos !== -1 && (idx === -1 || pos < idx)) idx = pos;
+    }
+    const start = Math.max(0, idx - 60);
+    const end = Math.min(rawContent.length, (idx === -1 ? 0 : idx) + 140);
+    let snippet = (start > 0 ? "…" : "") + escapeHtml(rawContent.slice(start, end)) + (end < rawContent.length ? "…" : "");
+
+    normTerms.forEach((t) => {
+      if (!t) return;
+      const pattern = termToCrossScriptPattern(t);
+      const re = new RegExp("(" + pattern + ")", "gi");
+      snippet = snippet.replace(re, "<mark>$1</mark>");
+    });
+    return snippet;
+  }
+
+  function runAdvSearch() {
+    if (!searchIndex) return;
+    const raw = advInput.value.trim();
+    const work = workSelect.value;
+    const onlyTitles = titlesOnly.checked;
+
+    if (!raw && !work) {
+      statusEl.textContent = "";
+      resultsEl.innerHTML = '<p class="adv-search-hint">Type keywords or select a translation to search across all pages.</p>';
+      return;
+    }
+
+    const normTerms = [];
+    const re = /"([^"]+)"|(\S+)/g;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      normTerms.push(toSimp(m[1] || m[2]).toLowerCase());
+    }
+
+    const matches = searchIndex.filter((item) => {
+      if (work && item.work !== work) return false;
+      if (normTerms.length === 0) return true;
+      const haystack = onlyTitles
+        ? item.normTitle + " " + item.normWork
+        : item.normTitle + " " + item.normWork + " " + item.normContent;
+      return normTerms.every((t) => haystack.includes(t));
+    });
+
+    const capped = matches.slice(0, 80);
+    statusEl.innerHTML = `<span>Showing <strong>${capped.length}</strong>${matches.length > 80 ? " of " + matches.length : ""} results</span>`;
+
+    if (capped.length === 0) {
+      resultsEl.innerHTML = '<p class="adv-search-hint">No matching pages found.</p>';
+      return;
+    }
+
+    resultsEl.innerHTML = capped.map((item) => `
+      <a class="adv-result-item" href="${escapeHtml(item.href)}">
+        <div class="adv-result-meta">${escapeHtml(item.workLabel)}</div>
+        <div class="adv-result-title">${escapeHtml(item.title)}</div>
+        ${!onlyTitles && normTerms.length ? `<div class="adv-result-snippet">${buildSnippet(item.content, item.normContent, normTerms)}</div>` : ""}
+      </a>
+    `).join("");
+  }
+
+  async function openAdvSearch() {
+    backdrop.hidden = false;
+    body.style.overflow = "hidden";
+    advInput.focus();
+    await loadIndex();
+    runAdvSearch();
+  }
+
+  function closeAdvSearch() {
+    backdrop.hidden = true;
+    body.style.overflow = "";
+  }
+
+  sidebarInput?.addEventListener("click", openAdvSearch);
+  sidebarInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openAdvSearch();
+    }
+  });
+  closeBtn?.addEventListener("click", closeAdvSearch);
+  backdrop?.addEventListener("click", (e) => { if (e.target === backdrop) closeAdvSearch(); });
+  advInput?.addEventListener("input", runAdvSearch);
+  workSelect?.addEventListener("change", runAdvSearch);
+  titlesOnly?.addEventListener("change", runAdvSearch);
+  resetBtn?.addEventListener("click", () => {
+    advInput.value = "";
+    workSelect.value = "";
+    titlesOnly.checked = false;
+    runAdvSearch();
+    advInput.focus();
+  });
+})();
+</script>
