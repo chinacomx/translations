@@ -13,9 +13,11 @@ title: Frontmatter 03
   In the current struggle to criticize Lin Biao and Confucius, "The New Year's Sacrifice" is of considerable significance in revealing the reactionary nature of the Confucian and Menzian doctrines, therefore we compile and publish this *lianhuanhua*.
 {{% /columns %}}
 
-## Further remark in the reprint:
+{{% columns %}}
+<b><h2>Further remark in the reprint:</b></h2>
 
 (not shown)
+{{% /columns %}}
 
 {{% columns %}}
 - 本书由我社1957年首次出版，1963年修订再版，现根据读者需求，纳入"现代故事画库"系列重新出版。

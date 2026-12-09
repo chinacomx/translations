@@ -34,10 +34,7 @@ Illustrationen: Sheng Zengxiang">
 <title>3 Der letzte Besuch 最后一次巡礼 | ChinaComx: Translations</title>
 <link rel="manifest" href="/translations/manifest.json">
 <link rel="icon" href="/translations/favicon.png" type="image/x-icon">
-<link rel="stylesheet" href="/translations/book.min.ff10ef50039971988a8da870323f98d137caf91d24ede63d253efbcd82ae5f6a.css" integrity="sha256-/xDvUAOZcZiKjahwMj&#43;Y0TfK&#43;R0k7eY9JT77zYKuX2o=" crossorigin="anonymous">
-  <script defer src="/translations/flexsearch.min.js"></script>
-  <script defer src="/translations/en.search.min.0ad27fe1199808369977ba850922b74e64be07ec4927e4b8794765ac6bfd256b.js" integrity="sha256-CtJ/4RmYCDaZd7qFCSK3TmS&#43;B&#43;xJJ&#43;S4eUdlrGv9JWs=" crossorigin="anonymous"></script>
-<link rel="alternate" type="application/rss+xml" href="http://localhost:1313/translations/luxun/zuihouyicixunli/index.xml" title="ChinaComx: Translations" />
+<link rel="stylesheet" href="/translations/book.min.ff10ef50039971988a8da870323f98d137caf91d24ede63d253efbcd82ae5f6a.css" integrity="sha256-/xDvUAOZcZiKjahwMj&#43;Y0TfK&#43;R0k7eY9JT77zYKuX2o=" crossorigin="anonymous"><link rel="alternate" type="application/rss+xml" href="http://localhost:1313/translations/luxun/zuihouyicixunli/index.xml" title="ChinaComx: Translations" />
 <!--
 Made with Book Theme
 https://github.com/alex-shpak/hugo-book
@@ -59,15 +56,9 @@ https://github.com/alex-shpak/hugo-book
 </h2>
 
 
-<div class="book-search hidden">
-  <div class="book-search-row">
-    <input type="text" id="book-search-input" placeholder="Search" aria-label="Search" maxlength="64" data-hotkeys="s/" />
-    <button type="button" id="btn-adv-search" class="adv-search-trigger" title="Advanced Search" aria-label="Open Advanced Search">+</button>
-  </div>
-  <div class="book-search-spinner hidden"></div>
-  <ul id="book-search-results"></ul>
+<div class="book-search">
+  <input type="text" id="book-search-input" placeholder="Search…" aria-label="Search" readonly />
 </div>
-<script>document.querySelector(".book-search").classList.remove("hidden")</script>
 
 
 
@@ -8315,7 +8306,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-517c2670716ba0346c349641671d2982" class="toggle" checked />
+    <input type="checkbox" id="section-517c2670716ba0346c349641671d2982" class="toggle"  />
     <label for="section-517c2670716ba0346c349641671d2982" class="flex">
       <a href="/translations/leifeng/" class="flex-auto ">Lei Feng&#39;s Youth Years 雷锋的少年时代 (1973)</a>
     </label>
@@ -8981,7 +8972,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/translations/leifeng/b-page-48/" class="active">Page 44</a>
+    <a href="/translations/leifeng/b-page-48/" class="">Page 44</a>
   
 
         </li>
@@ -14289,7 +14280,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-d90aa8583f2c5b52fe10d9342f8afc44" class="toggle"  />
+    <input type="checkbox" id="section-d90aa8583f2c5b52fe10d9342f8afc44" class="toggle" checked />
     <label for="section-d90aa8583f2c5b52fe10d9342f8afc44" class="flex">
       <a href="/translations/aying/" class="flex-auto ">Stories from the Studio: A Ying 聊斋故事：阿英 (1983)</a>
     </label>
@@ -15358,7 +15349,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/translations/aying/b_backmatter/" class="">Backmatter</a>
+    <a href="/translations/aying/b_backmatter/" class="active">Backmatter</a>
   
 
         </li>
@@ -21743,7 +21734,7 @@ https://github.com/alex-shpak/hugo-book
 <div id="adv-search-backdrop" class="adv-search-backdrop" hidden>
   <div class="adv-search-modal" role="dialog" aria-modal="true" aria-labelledby="adv-search-title">
     <div class="adv-search-header">
-      <h2 id="adv-search-title">Advanced Search</h2>
+      <h2 id="adv-search-title">Search</h2>
       <button type="button" id="adv-search-close" class="adv-search-close" aria-label="Close">×</button>
     </div>
 
@@ -21835,9 +21826,16 @@ https://github.com/alex-shpak/hugo-book
       return;
     }
     if (backdrop && !backdrop.hidden) return;
+
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+
+    if (e.key === "/" || e.key === "s") {
+      e.preventDefault();
+      openAdvSearch();
+      return;
+    }
 
     if (e.key === "ArrowLeft") {
       const href = getNavHref("prev");
@@ -21851,30 +21849,13 @@ https://github.com/alex-shpak/hugo-book
   
 
   const sidebarInput = document.getElementById("book-search-input");
-  if (sidebarInput && !document.getElementById("btn-adv-search")) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "book-search-row";
-    sidebarInput.parentNode.insertBefore(wrapper, sidebarInput);
-    wrapper.appendChild(sidebarInput);
-
-    const plusBtn = document.createElement("button");
-    plusBtn.type = "button";
-    plusBtn.id = "btn-adv-search";
-    plusBtn.className = "adv-search-trigger";
-    plusBtn.title = "Advanced Search";
-    plusBtn.setAttribute("aria-label", "Open Advanced Search");
-    plusBtn.textContent = "+";
-    wrapper.appendChild(plusBtn);
-  }
-
-  const openBtn = document.getElementById("btn-adv-search");
   const closeBtn = document.getElementById("adv-search-close");
   const advInput = document.getElementById("adv-search-input");
   const workSelect = document.getElementById("adv-search-work");
   const titlesOnly = document.getElementById("adv-search-titles-only");
   const resetBtn = document.getElementById("adv-search-reset");
   const statusEl = document.getElementById("adv-search-status");
-  const resultsEl = document.getElementById("adv-search-results");const SEARCH_DATA_URL = "\/translations\/en.search-data.min.82f845bbc672de31dc9f8c69a6ec1a99b6ffaa0c4ac8d2f9c67d457328d652ee.json";const WORK_TITLES = {"aying":"Stories from the Studio: A Ying 聊斋故事：阿英 (1983)","bethune":"Bethune 白求恩 (1973) \u0026 Doctor Bethune 白求恩大夫 (1979)","biao":"The Watch 表 (1980)","bingconglin":"The Legend of Bing Conglin 冰聪林传奇 (2024)","chenghuasi":"Künga Gyeltsen and Chenghua Monastery 棍噶扎拉参与承化寺 (2009)","emil":"Wie Emil einen Dieb fing 埃米尔捕盗记 (1983)","gongchandangyuan":"Are you a Communist? 你是共产党员吗 (1981)","houxiyouji":"Nach der Reise in den Westen 后西游记 (1989)","jia":"Die Familie 家 (1954/2005)","kuangrenriji":"Diary of a Madman 狂人日记 (1981)","leifeng":"Lei Feng's Youth Years 雷锋的少年时代 (1973)","lichangkuan":"The Degeneration of Young Li Changkuan 靑年李長寬的堕落 (1956)","luxun":"Geschichten über Lu Xun und Junge Leute 鲁迅和青年的故事 (1976)","nezha":"Nezha Wreaks Havoc in the East Sea 哪吒闹东海 (1985)","niqiu":"Niqiu Protects the Watermelons 泥鳅看瓜 (1974)","renyu":"Mermaid 人鱼 (1982)","shennong":"Shennong entdeckt die Heilkunst 神农鞭药 (1985)","tweezers":"A Pair of Tweezers 一把镊子 (1981)","uncle":"My Uncle Jules 我的叔叔于勒 (1980)","wushengdezhandou":"The Silent Fight 无声的战斗 (1976)","yanghe":"By the Yang River 洋河边上 (1974)","yiguandao":"Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)","zhufu":"The New Year's Sacrifice 祝福 (1974)"};
+  const resultsEl = document.getElementById("adv-search-results");const SEARCH_DATA_URL = "\/translations\/en.search-data.min.3387736cd2458bedd1f16f598300bd2dc03e9aa441b55ce4486132b0ee88f54b.json";const WORK_TITLES = {"aying":"Stories from the Studio: A Ying 聊斋故事：阿英 (1983)","bethune":"Bethune 白求恩 (1973) \u0026 Doctor Bethune 白求恩大夫 (1979)","biao":"The Watch 表 (1980)","bingconglin":"The Legend of Bing Conglin 冰聪林传奇 (2024)","chenghuasi":"Künga Gyeltsen and Chenghua Monastery 棍噶扎拉参与承化寺 (2009)","emil":"Wie Emil einen Dieb fing 埃米尔捕盗记 (1983)","gongchandangyuan":"Are you a Communist? 你是共产党员吗 (1981)","houxiyouji":"Nach der Reise in den Westen 后西游记 (1989)","jia":"Die Familie 家 (1954/2005)","kuangrenriji":"Diary of a Madman 狂人日记 (1981)","leifeng":"Lei Feng's Youth Years 雷锋的少年时代 (1973)","lichangkuan":"The Degeneration of Young Li Changkuan 靑年李長寬的堕落 (1956)","luxun":"Geschichten über Lu Xun und Junge Leute 鲁迅和青年的故事 (1976)","nezha":"Nezha Wreaks Havoc in the East Sea 哪吒闹东海 (1985)","niqiu":"Niqiu Protects the Watermelons 泥鳅看瓜 (1974)","renyu":"Mermaid 人鱼 (1982)","shennong":"Shennong entdeckt die Heilkunst 神农鞭药 (1985)","tweezers":"A Pair of Tweezers 一把镊子 (1981)","uncle":"My Uncle Jules 我的叔叔于勒 (1980)","wushengdezhandou":"The Silent Fight 无声的战斗 (1976)","yanghe":"By the Yang River 洋河边上 (1974)","yiguandao":"Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)","zhufu":"The New Year's Sacrifice 祝福 (1974)"};
 
   let searchIndex = null;
 
@@ -21996,9 +21977,6 @@ https://github.com/alex-shpak/hugo-book
   async function openAdvSearch() {
     backdrop.hidden = false;
     body.style.overflow = "hidden";
-    if (sidebarInput && sidebarInput.value.trim() && !advInput.value.trim()) {
-      advInput.value = sidebarInput.value.trim();
-    }
     advInput.focus();
     await loadIndex();
     runAdvSearch();
@@ -22009,7 +21987,13 @@ https://github.com/alex-shpak/hugo-book
     body.style.overflow = "";
   }
 
-  openBtn?.addEventListener("click", openAdvSearch);
+  sidebarInput?.addEventListener("click", openAdvSearch);
+  sidebarInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openAdvSearch();
+    }
+  });
   closeBtn?.addEventListener("click", closeAdvSearch);
   backdrop?.addEventListener("click", (e) => { if (e.target === backdrop) closeAdvSearch(); });
   advInput?.addEventListener("input", runAdvSearch);
