@@ -7,5 +7,5 @@ weight: 24
 
 {{% columns %}}
 - 19 冤，要伸！仇，要报！广大贫下中农愤怒的口号惊天动地地响着：打倒地主阶级！为受苦的弟兄们报仇！
-- Injustice must be redressed! Vengeance must be sought! The angry cries of the poor and lower-middle peasants echoed through the sky: Down with the landlord class! Avenge our suffering brothers!
+- 19&emsp; Injustice must be redressed! Vengeance must be sought! The angry cries of the poor and lower-middle peasants echoed through the sky: Down with the landlord class! Avenge our suffering brothers!
 {{% /columns %}}

@@ -7,5 +7,5 @@ weight: 62
 
 {{% columns %}}
 - 54 这个地主还想耍赖，正好来了一个干部，这才不敢吱声了。干部狠狠地批判了这个地主。
-- The landlord wanted to play rascal, but just then a cadre came along, and the landlord, afraid of getting into trouble, fell silent. The cadre sternly criticized the landlord.
+- 54&emsp; The landlord wanted to play rascal, but just then a cadre came along, and the landlord, afraid of getting into trouble, fell silent. The cadre sternly criticized the landlord.
 {{% /columns %}}
