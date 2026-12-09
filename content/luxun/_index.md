@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: Geschichten über Lu Xun und Junge Leute 鲁迅和青年的故事 (1976)
 translator: "Dominik Weihrauch, Johannes Nentwig, Carolina Franke, Carla Nikolaus"
+intro_author: "Lena Henningsen"
 date: 2024-02-21
 ---
 

@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: The Watch 表 (1980)
 translator: "Laura Aymar, Bettina Jin, Piet Kortenjan, Lena Henningsen, Sascha Sacknieß, Sophia Schöller, Joschua Seiler, Miriam Stadler, Yixiong Wang and Jenny Wiggermann"
+intro_author: "Lena Henningsen"
 date: 2022-03-15
 ---
 

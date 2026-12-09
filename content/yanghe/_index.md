@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: By the Yang River 洋河边上 (1974)
 translator: "Astrid Y. Xiao"
+intro_author: "Astrid Y. Xiao"
 date: 2026-02-01
 ---
 

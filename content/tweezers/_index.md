@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: A Pair of Tweezers 一把镊子 (1981)
 translator: "Lena Henningsen"
+intro_author: "Lena Henningsen"
 date: 2026-03-09
 ---
 

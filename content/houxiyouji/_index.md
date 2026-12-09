@@ -2,7 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Nach der Reise in den Westen 后西游记 (1989)
-translator: "Students, supervised by Yun-Jou Chen"
+translator: "Gruppe 1: Britta Dick, Xueqi Hu, Yimeng Zhang and Gruppe 2: Yunxiang Li, Martyna Joanna Ociepa, Jieyan Sun, Chen Zhang, Feng Yi, both supervised by Yun-Jou Chen"
+intro_author: "Yun-Jou Chen"
 date: 2026-03-12
 ---
 

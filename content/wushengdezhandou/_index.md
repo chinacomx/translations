@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: The Silent Fight 无声的战斗 (1976)
 translator: "Haoran Xu, Lena Henningsen"
+intro_author: "Haoran Xu"
 date: 2025-11-15
 ---
 

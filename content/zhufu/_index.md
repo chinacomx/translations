@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: The New Year's Sacrifice 祝福 (1974)
 translator: "Stefanie Gondorf, Lena Henningsen, Charlotte Kräker, Jingying Li, Ghost Tian"
+intro_author: "Lena Henningsen and Ghost Tian"
 date: 2022-03-15
 ---
 

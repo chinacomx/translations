@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: Die Familie 家 (1954/2005)
 translator: "Eilika Doepfner, Qingsiyun Feng, Lena Henningsen, Kexin Wang, Sebastian Weihrich, Daria Wirth, und Lina Zhu"
+intro_author: "Lena Henningsen"
 date: 2026-08-01
 ---
 

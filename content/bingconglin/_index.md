@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: The Legend of Bing Conglin 冰聪林传奇 (2024)
 translator: "Jiu Song"
+intro_author: "Jiu Song"
 date: 2026-03-01
 ---
 

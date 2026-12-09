@@ -386,3 +386,343 @@ body.dark-mode {
     width: max-content;
   }
 }
+
+/* =========================================================
+   SAVE AS PDF — SCREEN BUTTONS & PRINT PUBLICATION STYLES
+   ========================================================= */
+.print-only {
+  display: none;
+}
+
+.pdf-intro-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.btn-save-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(128, 128, 128, 0.1);
+    border-color: rgba(128, 128, 128, 0.7);
+  }
+}
+
+@media print {
+  /* Force clean print palette even if Dark Mode is active */
+  html,
+  body,
+  body.dark-mode,
+  body.light-mode {
+    background: #ffffff !important;
+    color: #111111 !important;
+    --cc-font-scale: 1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide site chrome & interactive controls */
+  .book-menu,
+  .book-header,
+  .book-toc,
+  .book-footer,
+  .floating-controls,
+  .adv-search-backdrop,
+  .no-print,
+  .print-hide,
+  a.anchor {
+    display: none !important;
+  }
+
+  main.container,
+  .book-page,
+  .book-article {
+    display: block !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* ---- Shared Academic Masthead ---- */
+  .print-masthead {
+    border-bottom: 0.75pt solid #222;
+    padding-bottom: 2.5mm;
+    margin-bottom: 6mm;
+  }
+
+  .print-masthead-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 8pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #444;
+  }
+
+  .print-plate-work {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-size: 9pt;
+    color: #111;
+  }
+
+  .print-plate-page {
+    white-space: nowrap;
+    font-weight: 600;
+    color: #333;
+  }
+
+  /* ---- Spot 1: Intro Article (A4 Portrait) ---- */
+  .book-article {
+    font-family: "Georgia", "Noto Serif", "Songti SC", "STSong", serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #111;
+
+    h1 {
+      font-size: 17pt;
+      line-height: 1.25;
+      margin: 0 0 3mm 0;
+      font-weight: 700;
+      color: #000;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      margin: 6mm 0 2.5mm 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11pt;
+      margin: 4.5mm 0 2mm 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 3mm 0;
+      text-align: justify;
+      orphans: 3;
+      widows: 3;
+    }
+
+    a {
+      color: #111 !important;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    hr {
+      border: none;
+      border-top: 0.5pt solid #aaa;
+      margin: 3.5mm 0;
+    }
+
+    .footnotes {
+      margin-top: 6mm;
+      padding-top: 3mm;
+      border-top: 0.5pt solid #999;
+      font-size: 8.8pt;
+      line-height: 1.4;
+    }
+  }
+
+  /* ---- Spot 2: Single Comic Plate (A4 Landscape) ---- */
+  .plate-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    column-gap: 8mm;
+    align-items: start;
+    margin-bottom: 4mm;
+  }
+
+  .plate-media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    p {
+      margin: 0 !important;
+      text-align: center;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 136mm;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border: 0.5pt solid #ccc;
+      padding: 1.5mm;
+      background: #fff;
+    }
+
+    &.plate-media--multi {
+      gap: 2.5mm;
+
+      img {
+        max-height: 66mm;
+      }
+    }
+  }
+
+  .plate-image-credit {
+    margin-top: 1.8mm;
+    width: 100%;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 6.8pt;
+    color: #555;
+    line-height: 1.3;
+    word-break: break-all;
+  }
+
+  .plate-text {
+    font-size: 9.5pt;
+    line-height: 1.45;
+
+    .book-columns {
+      display: flex !important;
+      flex-direction: column !important;
+      margin: 0 !important;
+      gap: 3.5mm;
+
+      > div {
+        flex: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+
+        + div {
+          border-top: 0.5pt solid #ccc;
+          padding-top: 3.5mm !important;
+        }
+      }
+    }
+
+    p {
+      text-align: left;
+      margin-bottom: 2.2mm;
+    }
+  }
+
+  /* ---- Colophon, QR Code & Citation ---- */
+  .print-colophon {
+    margin-top: 6mm;
+    padding-top: 3.5mm;
+    border-top: 0.75pt solid #222;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .print-colophon--plate {
+    margin-top: 3mm;
+    padding-top: 2.5mm;
+  }
+
+  .print-read-online {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6mm;
+    padding: 3.5mm 4mm;
+    margin-bottom: 4mm;
+    border: 0.5pt solid #bbb;
+    background: #fafafa;
+  }
+
+  .print-read-online-text {
+    font-size: 8.5pt;
+    line-height: 1.4;
+
+    p {
+      margin: 0.8mm 0 1mm 0;
+      text-align: left;
+    }
+  }
+
+  .print-label {
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #333;
+    margin-bottom: 1mm;
+  }
+
+  .print-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7.8pt;
+    word-break: break-all;
+  }
+
+  .print-meta-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 5mm;
+  }
+
+  .print-citation-block {
+    flex: 1;
+  }
+
+  .print-citation {
+    font-size: 7.8pt;
+    line-height: 1.4;
+    margin: 0 0 1.8mm 0 !important;
+    text-align: left !important;
+    color: #222;
+  }
+
+  .print-license {
+    font-size: 7pt;
+    line-height: 1.35;
+    margin: 0 !important;
+    text-align: left !important;
+    color: #555;
+  }
+
+  .print-qr {
+    flex: 0 0 auto;
+    width: 22mm;
+    height: 22mm;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    &.print-qr--small {
+      width: 14mm;
+      height: 14mm;
+    }
+  }
+}

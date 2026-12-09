@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: Niqiu Protects the Watermelons 泥鳅看瓜 (1974)
 translator: "Laura Aymar, Bettina Jin, Piet Kortenjan, Lena Henningsen, Sascha Sacknieß, Sophia Schöller, Joschua Seiler, Miriam Stadler, Yixiong Wang and Jenny Wiggermann"
+intro_author: "Lena Henningsen"
 date: 2022-03-15
 ---
 

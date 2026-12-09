@@ -1,0 +1,54 @@
+{{- $isSection := eq .Kind "section" -}}
+{{- $isPage := eq .Kind "page" -}}
+
+{{- if or $isSection $isPage -}}
+{{- $translator := .Params.translator -}}
+{{- $pubDate := "" -}}
+{{- with .Params.date -}}
+  {{- $pubDate = time.Format "2 January 2006" . -}}
+{{- end -}}
+
+{{- if $isPage -}}
+  {{- with .CurrentSection -}}
+    {{- if not $translator }}{{ $translator = .Params.translator }}{{ end -}}
+    {{- if and (not $pubDate) .Params.date }}{{ $pubDate = time.Format "2 January 2006" .Params.date }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+<footer class="print-only print-colophon {{ if $isSection }}print-colophon--intro{{ else }}print-colophon--plate{{ end }}">
+  {{- if $isSection -}}
+  <div class="print-read-online">
+    <div class="print-read-online-text">
+      <div class="print-label">Read the Full Illustrated Translation Online</div>
+      <p>The complete high-resolution scans, transcriptions, and panel-by-panel translation are available online:</p>
+      <a class="print-url" href="{{ .Permalink }}">{{ .Permalink }}</a>
+    </div>
+    <div class="print-qr" data-qr-url="{{ .Permalink }}" aria-hidden="true"></div>
+  </div>
+  {{- end -}}
+
+  <div class="print-meta-grid">
+    <div class="print-citation-block">
+      <div class="print-label">How to Cite</div>
+      <p class="print-citation">
+        {{- if $isSection -}}
+          {{- if $translator -}}
+            {{ $translator }}. &ldquo;{{ .Title }}: Introductory Note.&rdquo; In <em>ChinaComx: Chinese Comics in Translation</em>, Heidelberg University{{ with $pubDate }}, {{ . }}{{ end }}. {{ .Permalink }} (accessed <span class="print-access-date"></span>).
+          {{- else -}}
+            <em>ChinaComx: Chinese Comics in Translation</em>. &ldquo;{{ .Title }}.&rdquo; Heidelberg University{{ with $pubDate }}, {{ . }}{{ end }}. {{ .Permalink }} (accessed <span class="print-access-date"></span>).
+          {{- end -}}
+        {{- else -}}
+          {{ with .CurrentSection }}{{ .Title }}, {{ end }}{{ .Title }}.{{ with $translator }} Translated by {{ . }}.{{ end }} In <em>ChinaComx: Chinese Comics in Translation</em>, Heidelberg University{{ with $pubDate }}, {{ . }}{{ end }}. {{ .Permalink }} (accessed <span class="print-access-date"></span>).
+        {{- end -}}
+      </p>
+      <p class="print-license">
+        <strong>Terms of Use &amp; Funding:</strong> Archival scans are provided for non-commercial educational and research purposes only. Transcriptions, translations, and commentary © ChinaComx Project (CATS, Heidelberg University), funded by the European Research Council (ERC, Grant Agreement No. 101088049).
+      </p>
+    </div>
+
+    {{- if $isPage -}}
+    <div class="print-qr print-qr--small" data-qr-url="{{ .Permalink }}" aria-hidden="true"></div>
+    {{- end -}}
+  </div>
+</footer>
+{{- end -}}

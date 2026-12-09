@@ -2,3 +2,4 @@
 .DS_Store
 resources/
 /.idea
+scripts/.img_cache/

@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: My Uncle Jules 我的叔叔于勒 (1980)
 translator: "Aijia Zhang"
+intro_author: "Aijia Zhang"
 date: 2026-03-06
 ---
 

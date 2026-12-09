@@ -3,6 +3,7 @@ bookCollapseSection: true
 type: docs
 title: The Degeneration of Young Li Changkuan 靑年李長寬的堕落 (1956)
 translator: "Lena Henningsen, Damian Mandzunowski, Jiu Song, Astrid Xiao, and Aijia Zhang"
+intro_author: "Lena Henningsen, Damian Mandzunowski, Jiu Song, Astrid Xiao, and Aijia Zhang"
 date: 2026-08-01
 ---
 
