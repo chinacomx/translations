@@ -1,7 +1,20 @@
+cat <<'EOF' > scripts/intro_template.typ
 #let heidelberg-red = rgb("#c61826")
 #let oxblood = rgb("#590d08")
 #let sand = rgb("#faf8f4")
 #let sand-border = rgb("#e3ddd2")
+
+// Uniform Chicago-style bibliography entry used across all introductions
+#let bib-entry(body) = block(
+  above: 0.35em,
+  below: 0.95em,
+  inset: (left: 1.8em),
+  width: 100%,
+)[
+  #set text(size: 10pt, fill: luma(25))
+  #set par(first-line-indent: 0pt, justify: false, leading: 0.74em)
+  #h(-1.8em)#body
+]
 
 #let chinacomx-article(
   title: "",
@@ -27,7 +40,7 @@
     header: context {
       let pg = counter(page).get().first()
       if pg > 1 {
-        set text(size: 8.5pt, fill: luma(85), font: ("Georgia", "Liberation Serif", "Songti SC", "Noto Serif CJK SC"))
+        set text(size: 8.5pt, fill: luma(85), font: ("Georgia", "Songti SC", "Kohinoor Devanagari"))
         if calc.even(pg) {
           grid(
             columns: (auto, 1fr),
@@ -55,7 +68,7 @@
     footer: context {
       let pg = counter(page).get().first()
       if pg == 1 {
-        set text(size: 7.5pt, fill: luma(110), font: ("Helvetica Neue", "Arial", "PingFang SC", "Noto Sans CJK SC"))
+        set text(size: 7.5pt, fill: luma(110), font: ("Helvetica Neue", "PingFang SC"))
         line(length: 100%, stroke: 0.4pt + sand-border)
         v(3pt)
         grid(
@@ -68,7 +81,7 @@
   )
 
   set text(
-    font: ("EB Garamond", "Georgia", "Liberation Serif", "Songti SC", "STSong", "Noto Serif CJK SC"),
+    font: ("Georgia", "Songti SC", "Kohinoor Devanagari"),
     size: 10.5pt,
     fill: luma(25),
     lang: "en",
@@ -152,7 +165,7 @@
 
   // ---- Page 1 Academic Masthead ----
   {
-    set text(font: ("Helvetica Neue", "Arial", "PingFang SC", "Noto Sans CJK SC"))
+    set text(font: ("Helvetica Neue", "PingFang SC"))
     set par(first-line-indent: 0pt, justify: false)
     grid(
       columns: (1fr, auto),
@@ -176,12 +189,12 @@
     #text(size: 16.5pt, weight: "bold", fill: luma(12), hyphenate: false)[#title]
     #if intro-author != "" and translator != "" and intro-author != translator {
       v(6pt)
-      text(size: 10.5pt, style: "italic", fill: luma(50))[Introduction: #intro-author]
+      text(size: 10.5pt, style: "italic", fill: luma(45))[Introduction: #intro-author]
       linebreak()
-      text(size: 9.8pt, style: "italic", fill: luma(75))[Translation: #translator]
+      text(size: 10.5pt, style: "italic", fill: luma(45))[Translation: #translator]
     } else if cite-author != "" {
       v(6pt)
-      text(size: 10.8pt, style: "italic", fill: luma(55))[Introduction & Translation: #cite-author]
+      text(size: 10.5pt, style: "italic", fill: luma(45))[Introduction & Translation: #cite-author]
     }
   ]
 
@@ -201,7 +214,7 @@
     stroke: (top: 1.5pt + heidelberg-red, bottom: 0.6pt + oxblood, left: 0.5pt + sand-border, right: 0.5pt + sand-border),
     fill: sand,
   )[
-    #set text(font: ("Helvetica Neue", "Arial", "PingFang SC", "Noto Sans CJK SC"), fill: luma(35))
+    #set text(font: ("Helvetica Neue", "PingFang SC"), fill: luma(35))
     #set par(justify: false, leading: 0.6em, spacing: 0.65em, first-line-indent: 0pt)
 
     #grid(
@@ -211,7 +224,7 @@
       [
         #text(size: 7.5pt, weight: "bold", tracking: 0.07em, fill: oxblood)[READ THE FULL LIANHUANHUA AND TRANSLATION ONLINE]
         #v(4pt)
-        #text(size: 8.2pt, font: ("Menlo", "Consolas", "Courier New"))[#link(url)[#url]]
+        #text(size: 8.2pt, font: ("Menlo", "Courier New"))[#link(url)[#url]]
       ],
       ..if qr-path != none {
         (image(qr-path, width: 19mm, height: 19mm),)
@@ -240,3 +253,4 @@
     ]
   ]
 }
+EOF

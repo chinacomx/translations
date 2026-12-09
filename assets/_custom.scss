@@ -401,6 +401,7 @@ body.dark-mode {
 }
 
 .btn-save-pdf {
+  text-decoration: none !important;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -725,4 +726,20 @@ body.dark-mode {
       height: 14mm;
     }
   }
+}
+/* Override hugo-book blue link color on the PDF download button */
+a.btn-save-pdf,
+a.btn-save-pdf:visited {
+  color: #1a1a1a !important;
+  text-decoration: none !important;
+}
+
+body.dark-mode a.btn-save-pdf,
+body.dark-mode a.btn-save-pdf:visited {
+  color: #e8e6e3 !important;
+}
+
+.pdf-intro-bar {
+  margin-top: 0.35rem;
+  margin-bottom: 1.25rem;
 }

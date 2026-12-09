@@ -15,6 +15,8 @@ from pathlib import Path
 
 import segno
 import yaml
+from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
@@ -23,7 +25,16 @@ OUT_DIR = STATIC_DIR / "pdfs"
 IMG_CACHE_DIR = ROOT / "scripts" / ".img_cache"
 BASE_URL = "https://chinacomx.github.io/translations"
 
-MD_IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+MD = MarkdownIt("commonmark", {"html": True, "breaks": False}).enable("table").enable("strikethrough")
+
+REF_HEADING_RE = re.compile(
+    r"\b(?:references?|bibliography|further readings?|works cited|literatur|literaturverzeichnis)\b",
+    re.I,
+)
+NON_REF_NOTE_RE = re.compile(
+    r"^(?:Die vorliegenden Übersetzungen|We have taken much effort|Wir haben uns sehr bemüht|Please note)\b",
+    re.I,
+)
 
 
 def split_front_matter(text: str) -> tuple[dict, str]:
@@ -54,10 +65,13 @@ def typst_str(s: str) -> str:
 
 
 def escape_typst_text(s: str) -> str:
-    s = re.sub(r"\\([\[\]\(\)\*\_\#\.\-\!\`\\])", r"\1", s)
     for ch in ("\\", "#", "$", "@", "<", ">", "*", "_", "`", "[", "]"):
         s = s.replace(ch, "\\" + ch)
     return s
+
+
+def normalize_name(s: str) -> str:
+    return re.sub(r"\W+", "", re.sub(r"\b(?:and|und)\b|&", "and", s.lower()))
 
 
 def resolve_image_path(src: str, slug: str) -> str | None:
@@ -66,7 +80,6 @@ def resolve_image_path(src: str, slug: str) -> str | None:
     if not src:
         return None
 
-    # Remote image -> download & cache in scripts/.img_cache/
     if src.startswith(("http://", "https://")):
         IMG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
         parsed = urllib.parse.urlparse(src)
@@ -77,7 +90,13 @@ def resolve_image_path(src: str, slug: str) -> str | None:
         cached = IMG_CACHE_DIR / f"{digest}{ext}"
         if not cached.exists():
             try:
-                req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0 ChinaComxPDF/1.0"})
+                req = urllib.request.Request(
+                    src,
+                    headers={
+                        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                        "Referer": "https://chinacomx.github.io/",
+                    },
+                )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     cached.write_bytes(resp.read())
             except Exception as exc:
@@ -85,17 +104,11 @@ def resolve_image_path(src: str, slug: str) -> str | None:
                 return None
         return "/" + cached.relative_to(ROOT).as_posix()
 
-    # Local image (e.g., /images/..., /translations/images/..., or relative)
     rel = src.lstrip("/")
     if rel.startswith("translations/"):
         rel = rel[len("translations/"):]
 
-    candidates = [
-        STATIC_DIR / rel,
-        CONTENT_DIR / slug / rel,
-        ROOT / rel,
-    ]
-    for cand in candidates:
+    for cand in (STATIC_DIR / rel, CONTENT_DIR / slug / rel, ROOT / rel):
         if cand.is_file():
             return "/" + cand.relative_to(ROOT).as_posix()
 
@@ -103,102 +116,15 @@ def resolve_image_path(src: str, slug: str) -> str | None:
     return None
 
 
-def make_image_typst(src: str, slug: str, max_height: str = "78mm") -> str:
+def make_image_typst(src: str, slug: str, max_h: str = "76mm") -> str:
     resolved = resolve_image_path(src, slug)
     if not resolved:
         return ""
-    return f'#align(center)[#box(stroke: 0.4pt + rgb("#d8d0c2"), inset: 2pt)[#image({typst_str(resolved)}, height: auto, width: auto, fit: "contain")]]'
-
-
-def make_figure_image_typst(src: str, slug: str, max_h: str = "78mm") -> str:
-    resolved = resolve_image_path(src, slug)
-    if not resolved:
-        return ""
-    return f'#align(center)[#block(breakable: false)[#box(stroke: 0.4pt + rgb("#d8d0c2"), inset: 2pt)[#image({typst_str(resolved)}, height: {max_h}, fit: "contain")]]]'
-
-
-def md_inline_to_typst(
-    text: str,
-    footnotes: dict[str, str],
-    slug: str = "",
-    allow_footnotes: bool = True,
-    tokens: list[str] | None = None,
-) -> str:
-    """Convert inline Markdown (bold, italic, links, images, footnotes, <br>) to Typst markup."""
-    is_root = tokens is None
-    if tokens is None:
-        tokens = []
-
-    def stash(typst_frag: str) -> str:
-        idx = len(tokens)
-        tokens.append(typst_frag)
-        return f"\x00TOK{idx}\x00"
-
-    # 1. Footnote refs [^1]
-    if allow_footnotes:
-        def repl_fn(m: re.Match) -> str:
-            key = m.group(1)
-            fn_raw = footnotes.get(key, "")
-            if not fn_raw:
-                return ""
-            fn_typ = md_inline_to_typst(fn_raw, footnotes, slug=slug, allow_footnotes=False, tokens=tokens)
-            return stash(f"#footnote[{fn_typ}]")
-        text = re.sub(r"\[\^([^\]]+)\]", repl_fn, text)
-
-    # 2. Inline images ![alt](src) — MUST run before link regex
-    def repl_img(m: re.Match) -> str:
-        img_typ = make_figure_image_typst(m.group(2), slug, max_h="72mm")
-        return stash(img_typ) if img_typ else ""
-    text = MD_IMG_RE.sub(repl_img, text)
-
-    # 3. Markdown links [label](url)
-    def repl_link(m: re.Match) -> str:
-        label = md_inline_to_typst(m.group(1), footnotes, slug=slug, allow_footnotes=False, tokens=tokens)
-        url = m.group(2).strip()
-        return stash(f"#link({typst_str(url)})[{label}]")
-    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", repl_link, text)
-
-    # 4. Autolinks <https://...>
-    def repl_auto(m: re.Match) -> str:
-        url = m.group(1).strip()
-        return stash(f"#link({typst_str(url)})[{escape_typst_text(url)}]")
-    text = re.sub(r"<(https?://[^>]+)>", repl_auto, text)
-
-    # 5. Inline HTML (<br>, <i>, <em>, <b>, <strong>, <img>)
-    def repl_html_img(m: re.Match) -> str:
-        sm = re.search(r'src=["\']([^"\']+)["\']', m.group(0), re.I)
-        if not sm:
-            return ""
-        img_typ = make_figure_image_typst(sm.group(1), slug, max_h="72mm")
-        return stash(img_typ) if img_typ else ""
-    text = re.sub(r"<img\b[^>]*>", repl_html_img, text, flags=re.I)
-    text = re.sub(r"<br\s*/?>", lambda _: stash("#linebreak()"), text, flags=re.I)
-    text = re.sub(r"</?(?:i|em)>", "*", text, flags=re.I)
-    text = re.sub(r"</?(?:b|strong)>", "**", text, flags=re.I)
-    text = re.sub(r"<[^>]+>", "", text)
-
-    # 6. Bold (**...** and __...__)
-    def repl_bold(m: re.Match) -> str:
-        inner = md_inline_to_typst(m.group(1), footnotes, slug=slug, allow_footnotes=allow_footnotes, tokens=tokens)
-        return stash(f"#strong[{inner}]")
-    text = re.sub(r"\*\*([^\*\n]+?)\*\*", repl_bold, text)
-    text = re.sub(r"(?<![A-Za-z0-9_])__([^_\n]+?)__(?![A-Za-z0-9_])", repl_bold, text)
-
-    # 7. Italic (*...* and _..._)
-    def repl_emph(m: re.Match) -> str:
-        inner = md_inline_to_typst(m.group(1), footnotes, slug=slug, allow_footnotes=allow_footnotes, tokens=tokens)
-        return stash(f"#emph[{inner}]")
-    text = re.sub(r"(?<!\*)\*([^\*\n]+?)\*(?!\*)", repl_emph, text)
-    text = re.sub(r"(?<![A-Za-z0-9_])_([^_\n]+?)_(?![A-Za-z0-9_])", repl_emph, text)
-
-    # 8. Escape remaining plain text
-    escaped = escape_typst_text(text)
-
-    # 9. Restore stashed tokens in reverse order at root
-    if is_root:
-        for i in range(len(tokens) - 1, -1, -1):
-            escaped = escaped.replace(f"\x00TOK{i}\x00", tokens[i])
-    return escaped
+    return (
+        f'#align(center)[#block(breakable: false)['
+        f'#box(stroke: 0.4pt + rgb("#d8d0c2"), inset: 2pt)['
+        f'#image({typst_str(resolved)}, height: {max_h}, fit: "contain")]]]'
+    )
 
 
 def extract_footnotes(body: str) -> tuple[str, dict[str, str]]:
@@ -223,63 +149,161 @@ def extract_footnotes(body: str) -> tuple[str, dict[str, str]]:
 
 
 def clean_body_markdown(body: str) -> str:
-    # Convert Hugo {{< figure src="..." caption="..." >}} to Markdown image + caption
     def repl_figure_sc(m: re.Match) -> str:
         attrs = m.group(1)
         src_m = re.search(r'src=["\']([^"\']+)["\']', attrs)
         cap_m = re.search(r'(?:caption|title)=["\']([^"\']+)["\']', attrs)
-        out_parts = []
+        parts = []
         if src_m:
-            out_parts.append(f"![]({src_m.group(1)})")
+            parts.append(f"![]({src_m.group(1)})")
         if cap_m:
-            out_parts.append(f"*{cap_m.group(1)}*")
-        return "\n\n".join(out_parts)
+            parts.append(f"*{cap_m.group(1)}*")
+        return "\n\n".join(parts)
 
     body = re.sub(r"\{\{[<%]\s*figure\b([^}%>]*)[>%]\}\}", repl_figure_sc, body, flags=re.I)
-
-    # Strip Hugo layout/structural shortcodes ({{< columns >}}, {{< tabs >}}, {{< section >}}, <--->)
-    body = re.sub(r"\{\{[<%]\s*/?(?:columns|tabs?|section|hint|details|expand)\b[^}%>]*[>%]\}\}", "\n", body, flags=re.I)
-    body = re.sub(r"^\s*<--->\s*$", "\n", body, flags=re.M)
-
-    # Remove right-aligned HTML date line
+    body = re.sub(r"\{\{[<%]\s*/?(?:columns|tabs?|section|hint|details|expand)\b[^}%>]*[>%]\}\}", "\n\n", body, flags=re.I)
+    body = re.sub(r"^\s*<--->\s*$", "\n\n", body, flags=re.M)
     body = re.sub(r'<p\s+style="text-align:\s*right;?">.*?</p>', "", body, flags=re.I | re.S)
-    # Remove "Read the translated lianhuanhua" heading
-    body = re.sub(r"^##+\s*Read the translated[^\n]*\n?", "", body, flags=re.I | re.M)
-    # Remove leading H1 title (rendered in Typst title block)
+    body = re.sub(r"^##+\s*(?:Read the translated|Lese die übersetzten)[^\n]*\n?", "", body, flags=re.I | re.M)
     body = re.sub(r"^\s*#\s+[^\n]+\n+", "", body, count=1)
-    # Remove standalone horizontal rules (___ or --- or ***)
-    body = re.sub(r"^\s*(?:_{3,}|-{3,}|\*{3,})\s*$", "", body, flags=re.M)
+    body = re.sub(r"^\s*(?:_{3,}|-{3,}|\*(?:\s*\*)*)\s*$", "", body, flags=re.M)
+    body = body.replace("\\'", "'").replace('\\"', '"')
+    body = re.sub(r"^(#{2,6})\s+(.+)$", r"\n\1 \2\n", body, flags=re.M)
     return body.strip()
 
 
-def is_table_sep(line: str) -> bool:
-    s = line.strip()
-    return bool(re.match(r"^\|?[\s:]*-{2,}[\s:]*(?:\|[\s:]*-{2,}[\s:]*)+\|?$", s))
+def render_inline_text(text: str, footnotes: dict[str, str], slug: str, allow_footnotes: bool = True) -> str:
+    if not allow_footnotes or "[^" not in text:
+        return escape_typst_text(text)
+
+    parts: list[str] = []
+    pos = 0
+    for m in re.finditer(r"\[\^([^\]]+)\]", text):
+        if m.start() > pos:
+            parts.append(escape_typst_text(text[pos:m.start()]))
+        key = m.group(1)
+        fn_raw = footnotes.get(key, "")
+        if fn_raw:
+            fn_tokens = MD.parseInline(fn_raw, {})
+            fn_typ = render_inline_children(fn_tokens[0].children or [], footnotes, slug, allow_footnotes=False)
+            parts.append(f"#footnote[{fn_typ}]")
+        pos = m.end()
+    if pos < len(text):
+        parts.append(escape_typst_text(text[pos:]))
+    return "".join(parts)
 
 
-def split_table_row(line: str) -> list[str]:
-    s = line.strip()
-    if s.startswith("|"):
-        s = s[1:]
-    if s.endswith("|"):
-        s = s[:-1]
-    return [c.strip() for c in s.split("|")]
+def render_inline_children(
+    children: list[Token],
+    footnotes: dict[str, str],
+    slug: str,
+    allow_footnotes: bool = True,
+) -> str:
+    out: list[str] = []
+    for tok in children:
+        t = tok.type
+        if t == "text":
+            out.append(render_inline_text(tok.content, footnotes, slug, allow_footnotes))
+        elif t == "code_inline":
+            out.append(f"#raw({typst_str(tok.content)})")
+        elif t == "softbreak":
+            out.append(" ")
+        elif t == "hardbreak":
+            out.append("#linebreak();")
+        elif t == "em_open":
+            out.append("#emph[")
+        elif t == "em_close":
+            out.append("];")
+        elif t == "strong_open":
+            out.append("#strong[")
+        elif t == "strong_close":
+            out.append("];")
+        elif t == "s_open":
+            out.append("#strike[")
+        elif t == "s_close":
+            out.append("];")
+        elif t == "link_open":
+            href = tok.attrGet("href") or ""
+            out.append(f"#link({typst_str(href)})[")
+        elif t == "link_close":
+            out.append("];")
+        elif t == "image":
+            src = tok.attrGet("src") or ""
+            img_typ = make_image_typst(src, slug, max_h="74mm")
+            if img_typ:
+                out.append(img_typ)
+        elif t == "html_inline":
+            raw = tok.content.strip()
+            if re.match(r"^<br\s*/?>$", raw, re.I):
+                out.append("#linebreak();")
+            elif re.match(r"^<(?:i|em)>$", raw, re.I):
+                out.append("#emph[")
+            elif re.match(r"^</(?:i|em)>$", raw, re.I):
+                out.append("];")
+            elif re.match(r"^<(?:b|strong)>$", raw, re.I):
+                out.append("#strong[")
+            elif re.match(r"^</(?:b|strong)>$", raw, re.I):
+                out.append("];")
+            elif re.match(r"^<img\b", raw, re.I):
+                sm = re.search(r'src=["\']([^"\']+)["\']', raw, re.I)
+                if sm:
+                    img_typ = make_image_typst(sm.group(1), slug, max_h="74mm")
+                    if img_typ:
+                        out.append(img_typ)
+    return "".join(out)
 
 
-def render_md_table(lines: list[str], footnotes: dict[str, str], slug: str) -> str:
-    rows = [split_table_row(ln) for ln in lines if not is_table_sep(ln)]
+def find_close(tokens: list[Token], start: int, open_type: str, close_type: str) -> int:
+    depth = 0
+    for j in range(start, len(tokens)):
+        if tokens[j].type == open_type:
+            depth += 1
+        elif tokens[j].type == close_type:
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(tokens) - 1
+
+
+def render_table_tokens(tokens: list[Token], footnotes: dict[str, str], slug: str) -> str:
+    rows: list[tuple[bool, list[str]]] = []
+    in_head = False
+    cur_row: list[str] = []
+
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.type == "thead_open":
+            in_head = True
+        elif tok.type == "thead_close":
+            in_head = False
+        elif tok.type == "tr_open":
+            cur_row = []
+        elif tok.type == "tr_close":
+            rows.append((in_head, cur_row))
+        elif tok.type in ("th_open", "td_open"):
+            close_t = "th_close" if tok.type == "th_open" else "td_close"
+            end_c = find_close(tokens, i, tok.type, close_t)
+            cell_parts = []
+            for k in range(i + 1, end_c):
+                if tokens[k].type == "inline":
+                    cell_parts.append(render_inline_children(tokens[k].children or [], footnotes, slug))
+            cur_row.append(" ".join(cell_parts))
+            i = end_c
+        i += 1
+
     if not rows:
         return ""
-    ncols = max(len(r) for r in rows)
+    ncols = max(len(r[1]) for r in rows)
     cells: list[str] = []
-    for r_idx, row in enumerate(rows):
+    for is_hdr, row in rows:
         padded = row + [""] * (ncols - len(row))
         for cell in padded:
-            rendered = md_inline_to_typst(cell, footnotes, slug=slug)
-            if r_idx == 0:
-                cells.append(f"table.cell(fill: rgb(\"#faf8f4\"))[#strong[{rendered}]]")
+            if is_hdr:
+                cells.append(f'table.cell(fill: rgb("#faf8f4"))[#strong[{cell}]]')
             else:
-                cells.append(f"[{rendered}]")
+                cells.append(f"[{cell}]")
+
     col_spec = ", ".join(["1fr"] * ncols)
     body_cells = ",\n  ".join(cells)
     return (
@@ -291,166 +315,225 @@ def render_md_table(lines: list[str], footnotes: dict[str, str], slug: str) -> s
     )
 
 
-def render_blockquote(raw_lines: list[str], footnotes: dict[str, str], slug: str) -> str:
-    stripped = [re.sub(r"^\s*>\s?", "", ln) for ln in raw_lines]
-    joined = "\n".join(stripped).strip()
-
-    # GitHub/Hugo callouts like [!CAUTION], [!NOTE], [!WARNING]
-    cm = re.match(r"^\[!(CAUTION|WARNING|NOTE|IMPORTANT|TIP)\]!?\s*(.*)$", joined, re.S | re.I)
-    if cm:
-        label = cm.group(1).upper()
-        rest = cm.group(2).strip()
-        rest_typ = md_inline_to_typst(" ".join(rest.splitlines()), footnotes, slug=slug)
-        return (
-            "#block(breakable: false, width: 100%, inset: (x: 11pt, y: 9pt), "
-            "stroke: (left: 2pt + rgb(\"#c61826\"), rest: 0.4pt + rgb(\"#e3ddd2\")), "
-            "fill: rgb(\"#faf8f4\"))[\n"
-            "  #set par(first-line-indent: 0pt, justify: false, leading: 0.62em)\n"
-            f"  #text(size: 8.5pt, weight: \"bold\", fill: rgb(\"#590d08\"))[{label}: ]#text(size: 9.2pt)[{rest_typ}]\n"
-            "]"
-        )
-
-    # Figure/table showcase inside blockquote (used in houxiyouji & lichangkuan)
-    has_media = bool(MD_IMG_RE.search(joined)) or any(is_table_sep(ln) for ln in stripped)
-    if has_media:
-        inner = md_lines_to_typst(stripped, footnotes, slug=slug, inside_box=True)
-        return (
-            "#block(breakable: false, width: 100%, inset: (x: 10pt, y: 9pt), "
-            "stroke: 0.5pt + rgb(\"#e3ddd2\"), fill: rgb(\"#fdfcfa\"))[\n"
-            "  #set par(first-line-indent: 0pt, justify: false, leading: 0.6em, spacing: 0.75em)\n"
-            "  #set text(size: 9pt, fill: luma(50))\n"
-            f"  {inner}\n"
-            "]"
-        )
-
-    # Standard literary blockquote
-    inner = md_lines_to_typst(stripped, footnotes, slug=slug, inside_box=True)
-    return f"#quote(block: true)[\n{inner}\n]"
+def render_bib_lines(raw_text: str, footnotes: dict[str, str], slug: str) -> tuple[list[str], bool]:
+    """Split a reference paragraph on single newlines / <br> and render each entry with #bib-entry."""
+    cleaned = re.sub(r"<br\s*/?>", "\n", raw_text, flags=re.I)
+    entries = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+    out_blocks: list[str] = []
+    still_in_refs = True
+    for ent in entries:
+        ent_in = MD.parseInline(ent, {})
+        ent_typ = render_inline_children(ent_in[0].children or [], footnotes, slug)
+        if not ent_typ.strip():
+            continue
+        if NON_REF_NOTE_RE.match(ent):
+            still_in_refs = False
+            out_blocks.append(ent_typ)
+        else:
+            out_blocks.append(f"#bib-entry[{ent_typ}]")
+    return out_blocks, still_in_refs
 
 
-def md_lines_to_typst(
-    lines: list[str],
+def render_blocks(
+    tokens: list[Token],
     footnotes: dict[str, str],
-    slug: str = "",
+    slug: str,
     cite_author: str = "",
     inside_box: bool = False,
 ) -> str:
     out: list[str] = []
-    has_h2 = (not inside_box) and any(re.match(r"^##\s+", ln.strip()) for ln in lines)
+    has_h2 = (not inside_box) and any(t.type == "heading_open" and t.tag == "h2" for t in tokens)
     seen_heading = inside_box
     in_references = False
-    just_saw_intro_heading = False
+    just_saw_h2 = False
     headnote_count = 0
-
-    norm_cite = re.sub(r"\W+", "", cite_author.lower())
+    norm_cite = normalize_name(cite_author)
 
     i = 0
-    n = len(lines)
+    n = len(tokens)
     while i < n:
-        ln = lines[i]
-        s = ln.strip()
+        tok = tokens[i]
+        t = tok.type
 
-        if not s:
-            i += 1
+        if t == "heading_open":
+            end_h = find_close(tokens, i, "heading_open", "heading_close")
+            level = min(int(tok.tag[1]), 5)
+            inline_tok = tokens[i + 1] if i + 1 < end_h and tokens[i + 1].type == "inline" else None
+            raw_heading = inline_tok.content.strip() if inline_tok else ""
+            if not inside_box:
+                seen_heading = True
+                if REF_HEADING_RE.search(raw_heading):
+                    in_references = True
+                elif level == 2:
+                    in_references = False
+                just_saw_h2 = (level == 2 and not in_references)
+            heading_typ = render_inline_children(inline_tok.children or [], footnotes, slug) if inline_tok else ""
+            out.append("=" * level + " " + heading_typ)
+            i = end_h + 1
             continue
 
-        # 1. Heading (always its own block, even without trailing blank line)
-        hm = re.match(r"^(#{2,6})\s+(.*)$", s)
-        if hm and not inside_box:
-            seen_heading = True
-            level = min(len(hm.group(1)), 5)
-            raw_heading = hm.group(2).strip()
-            in_references = level == 2 and bool(
-                re.match(r"^(references|bibliography|further reading|literatur|literaturverzeichnis)\b", raw_heading, re.I)
+        if t == "table_open":
+            end_t = find_close(tokens, i, "table_open", "table_close")
+            tbl = render_table_tokens(tokens[i + 1 : end_t], footnotes, slug)
+            if tbl:
+                out.append(tbl)
+            i = end_t + 1
+            continue
+
+        if t == "blockquote_open":
+            end_q = find_close(tokens, i, "blockquote_open", "blockquote_close")
+            inner_tokens = tokens[i + 1 : end_q]
+
+            first_inline = next((x for x in inner_tokens if x.type == "inline"), None)
+            callout_m = (
+                re.match(r"^\[!(CAUTION|WARNING|NOTE|IMPORTANT|TIP)\][\s!]*(?:Note:\s*)?(.*)$", first_inline.content.strip(), re.I | re.S)
+                if first_inline
+                else None
             )
-            just_saw_intro_heading = bool(
-                re.match(r"^(introductory note|introduction|translators?'?\s+introduction|zur einführung|einführung|einleitung)\b", raw_heading, re.I)
-            )
-            heading_txt = md_inline_to_typst(raw_heading, footnotes, slug=slug)
-            out.append("=" * level + " " + heading_txt)
-            i += 1
+            if callout_m:
+                label = callout_m.group(1).upper()
+                rest_md = callout_m.group(2).strip()
+                rest_inline = MD.parseInline(rest_md, {})
+                rest_typ = render_inline_children(rest_inline[0].children or [], footnotes, slug)
+                out.append(
+                    '#block(breakable: false, width: 100%, inset: (x: 11pt, y: 9pt), '
+                    'stroke: (left: 2pt + rgb("#c61826"), rest: 0.4pt + rgb("#e3ddd2")), '
+                    'fill: rgb("#faf8f4"))[\n'
+                    '  #set par(first-line-indent: 0pt, justify: false, leading: 0.62em)\n'
+                    f'  #text(size: 8.5pt, weight: "bold", fill: rgb("#590d08"))[{label}: ]#text(size: 9.2pt)[{rest_typ}]\n'
+                    ']'
+                )
+            else:
+                has_media = any(
+                    x.type == "table_open"
+                    or (x.type == "inline" and any(c.type == "image" for c in (x.children or [])))
+                    for x in inner_tokens
+                )
+                inner_typ = render_blocks(inner_tokens, footnotes, slug, inside_box=True)
+                if has_media:
+                    out.append(
+                        '#block(breakable: false, width: 100%, inset: (x: 10pt, y: 9pt), '
+                        'stroke: 0.5pt + rgb("#e3ddd2"), fill: rgb("#fdfcfa"))[\n'
+                        '  #set par(first-line-indent: 0pt, justify: false, leading: 0.6em, spacing: 0.75em)\n'
+                        '  #set text(size: 9pt, fill: luma(50))\n'
+                        f'  {inner_typ}\n'
+                        ']'
+                    )
+                else:
+                    out.append(f"#quote(block: true)[\n{inner_typ}\n]")
+            i = end_q + 1
             continue
 
-        # 2. Blockquote block
-        if s.startswith(">"):
-            q_lines = []
-            while i < n and lines[i].strip().startswith(">"):
-                q_lines.append(lines[i])
-                i += 1
-            out.append(render_blockquote(q_lines, footnotes, slug))
+        if t in ("bullet_list_open", "ordered_list_open"):
+            close_t = "bullet_list_close" if t == "bullet_list_open" else "ordered_list_close"
+            prefix = "- " if t == "bullet_list_open" else "+ "
+            end_l = find_close(tokens, i, t, close_t)
+            items: list[str] = []
+            k = i + 1
+            while k < end_l:
+                if tokens[k].type == "list_item_open":
+                    end_li = find_close(tokens, k, "list_item_open", "list_item_close")
+                    li_typ = render_blocks(tokens[k + 1 : end_li], footnotes, slug, inside_box=True)
+                    if in_references and not inside_box:
+                        out.append(f"#bib-entry[{li_typ}]")
+                    else:
+                        items.append(prefix + li_typ.replace("\n\n", "\n  "))
+                    k = end_li + 1
+                else:
+                    k += 1
+            if items:
+                out.append("\n".join(items))
+            i = end_l + 1
             continue
 
-        # 3. Markdown pipe table
-        if "|" in s and i + 1 < n and is_table_sep(lines[i + 1]):
-            t_lines = [lines[i], lines[i + 1]]
-            i += 2
-            while i < n and "|" in lines[i].strip() and lines[i].strip():
-                t_lines.append(lines[i])
-                i += 1
-            out.append(render_md_table(t_lines, footnotes, slug))
-            continue
+        if t == "paragraph_open":
+            end_p = find_close(tokens, i, "paragraph_open", "paragraph_close")
+            inline_tok = tokens[i + 1] if i + 1 < end_p and tokens[i + 1].type == "inline" else None
+            raw_text = inline_tok.content.strip() if inline_tok else ""
+            children = inline_tok.children or [] if inline_tok else []
 
-        # 4. Bullet list
-        if re.match(r"^[-*]\s+", s):
-            items = []
-            while i < n and re.match(r"^\s*[-*]\s+", lines[i]):
-                item_txt = re.sub(r"^\s*[-*]\s+", "", lines[i])
-                items.append("- " + md_inline_to_typst(item_txt, footnotes, slug=slug))
-                i += 1
-            out.append("\n".join(items))
-            continue
+            if just_saw_h2 and not inside_box:
+                just_saw_h2 = False
+                if norm_cite and normalize_name(raw_text) == norm_cite:
+                    i = end_p + 1
+                    continue
 
-        # 5. Standalone image line (optionally followed by an italic caption on the next line)
-        if MD_IMG_RE.fullmatch(s):
-            m_img = MD_IMG_RE.fullmatch(s)
-            img_typ = make_figure_image_typst(m_img.group(2), slug, max_h="82mm")
-            if img_typ:
-                out.append(img_typ)
-            i += 1
-            continue
-
-        # 6. Regular paragraph (stop at blank line, heading, blockquote, list, table, or standalone image)
-        p_lines = []
-        while i < n:
-            cur = lines[i].strip()
-            if not cur:
-                break
-            if re.match(r"^#{2,6}\s+", cur) and not inside_box:
-                break
-            if cur.startswith(">") or re.match(r"^[-*]\s+", cur):
-                break
-            if "|" in cur and i + 1 < n and is_table_sep(lines[i + 1]):
-                break
-            if MD_IMG_RE.fullmatch(cur):
-                break
-            p_lines.append(cur)
-            i += 1
-
-        para = " ".join(p_lines)
-
-        # Strip redundant byline directly under intro heading ONLY if it matches the displayed intro author
-        if just_saw_intro_heading:
-            just_saw_intro_heading = False
-            norm_para = re.sub(r"\W+", "", para.lower())
-            if norm_cite and norm_para == norm_cite:
+            if in_references and not inside_box:
+                bib_blocks, in_references = render_bib_lines(raw_text, footnotes, slug)
+                out.extend(bib_blocks)
+                i = end_p + 1
                 continue
 
-        rendered = md_inline_to_typst(para, footnotes, slug=slug)
+            rendered = render_inline_children(children, footnotes, slug)
+            if not rendered.strip():
+                i = end_p + 1
+                continue
 
-        if not seen_heading and has_h2 and headnote_count < 2:
-            headnote_count += 1
-            out.append(
-                f'#block(inset: (left: 10pt, y: 2pt), stroke: (left: 1.5pt + rgb("#c61826")))['
-                f'#set text(size: 9.5pt, fill: luma(55)); '
-                f'#set par(first-line-indent: 0pt, leading: 0.65em); '
-                f'{rendered}]'
+            # Keep image + immediately following short caption together
+            is_only_img = len([c for c in children if c.type == "image"]) >= 1 and all(
+                c.type in ("image", "softbreak", "hardbreak") or (c.type == "text" and not c.content.strip())
+                for c in children
             )
-        elif in_references:
-            out.append(f"#par(hanging-indent: 1.5em, first-line-indent: 0pt, justify: false)[{rendered}]")
-        elif para.startswith("**") or para.startswith("__"):
-            out.append(f"#par(first-line-indent: 0pt)[{rendered}]")
-        else:
-            out.append(rendered)
+            if is_only_img and not inside_box and end_p + 1 < n and tokens[end_p + 1].type == "paragraph_open":
+                next_end = find_close(tokens, end_p + 1, "paragraph_open", "paragraph_close")
+                next_in = tokens[end_p + 2] if end_p + 2 < next_end and tokens[end_p + 2].type == "inline" else None
+                next_raw = next_in.content.strip() if next_in else ""
+                if next_raw and (len(next_raw) <= 280 or next_raw.startswith(("*", "_", "Source:", "Fig.", "Abb."))):
+                    cap_typ = render_inline_children(next_in.children or [], footnotes, slug)
+                    out.append(
+                        "#block(breakable: false, width: 100%)[\n"
+                        f"  {rendered}\n"
+                        "  #v(4pt)\n"
+                        "  #set par(first-line-indent: 0pt, justify: false, leading: 0.58em)\n"
+                        f"  #align(center)[#text(size: 8.8pt, fill: luma(65))[{cap_typ}]]\n"
+                        "]"
+                    )
+                    i = next_end + 1
+                    continue
+
+            if not seen_heading and has_h2 and headnote_count < 2:
+                headnote_count += 1
+                out.append(
+                    f'#block(inset: (left: 10pt, y: 2pt), stroke: (left: 1.5pt + rgb("#c61826")))['
+                    f'#set text(size: 9.5pt, fill: luma(55)); '
+                    f'#set par(first-line-indent: 0pt, leading: 0.65em); '
+                    f'{rendered}]'
+                )
+            elif not inside_box and (raw_text.startswith("**") or raw_text.startswith("__")):
+                out.append(f"#par(first-line-indent: 0pt)[{rendered}]")
+            else:
+                out.append(rendered)
+
+            i = end_p + 1
+            continue
+
+        if t == "html_block":
+            imgs = re.findall(r'<img\b[^>]*src=["\']([^"\']+)["\'][^>]*>', tok.content, re.I)
+            for src in imgs:
+                img_typ = make_image_typst(src, slug, max_h="76mm")
+                if img_typ:
+                    out.append(img_typ)
+            if in_references and not inside_box:
+                chunks = re.findall(r"<(?:p|li)\b[^>]*>(.*?)</(?:p|li)>", tok.content, re.I | re.S)
+                if not chunks:
+                    cleaned = re.sub(r"<br\s*/?>", "\n", tok.content, flags=re.I)
+                    cleaned = re.sub(r"<[^>]+>", "", cleaned).strip()
+                    chunks = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+                for ch in chunks:
+                    ch_md = re.sub(r"<br\s*/?>", " ", ch, flags=re.I)
+                    ch_md = re.sub(r"</?(?:i|em)>", "*", ch_md, flags=re.I)
+                    ch_md = re.sub(r"</?(?:b|strong)>", "**", ch_md, flags=re.I)
+                    ch_md = re.sub(r"<[^>]+>", "", ch_md).strip()
+                    if not ch_md:
+                        continue
+                    ch_in = MD.parseInline(ch_md, {})
+                    ch_typ = render_inline_children(ch_in[0].children or [], footnotes, slug)
+                    if ch_typ.strip():
+                        out.append(f"#bib-entry[{ch_typ}]")
+            i += 1
+            continue
+
+        i += 1
 
     return "\n\n".join(out)
 
@@ -486,7 +569,8 @@ def build_one(slug: str, md_path: Path) -> Path:
 
     body, footnotes = extract_footnotes(body)
     body = clean_body_markdown(body)
-    typst_body = md_lines_to_typst(body.splitlines(), footnotes, slug=slug, cite_author=cite_author)
+    tokens = MD.parse(body)
+    typst_body = render_blocks(tokens, footnotes, slug=slug, cite_author=cite_author)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_out = OUT_DIR / f"{slug}_introduction.pdf"
@@ -497,7 +581,7 @@ def build_one(slug: str, md_path: Path) -> Path:
         segno.make(url, error="m").save(str(qr_svg), border=0, dark="#1a1a1a")
 
         typ_file = tmp / f"{slug}.typ"
-        typ_src = f"""#import "/scripts/intro_template.typ": chinacomx-article
+        typ_src = f"""#import "/scripts/intro_template.typ": chinacomx-article, bib-entry
 
 #show: chinacomx-article.with(
   title: {typst_str(prevent_orphan_year(title))},
@@ -539,3 +623,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+EOF

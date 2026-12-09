@@ -581,5 +581,16 @@
       window.print();
     });
   });
+
+  // Move Download Introduction (PDF) button directly under the right-aligned date line
+  const introPdfBar = document.querySelector(".pdf-intro-bar");
+  const articleEl = document.querySelector(".book-article");
+  if (introPdfBar && articleEl) {
+    const datePara = Array.from(articleEl.querySelectorAll("p")).find(
+      (el) => /text-align\s*:\s*right/i.test(el.getAttribute("style") || "")
+    );
+    const anchor = datePara || articleEl.querySelector("hr") || articleEl.querySelector("h1");
+    if (anchor) anchor.insertAdjacentElement("afterend", introPdfBar);
+  }
 })();
 </script>
