@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: "Wie Emil einen Dieb fing 埃米尔捕盗记 (1983)"
+translator: "Niklas Born und Lena Henningsen"
+date: 2026-12-02
 ---
 
 # Wie Emil einen Dieb fing 埃米尔捕盗记 (1983)

@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)
+translator: "Nikolas Broy"
+date: 2026-10-26
 ---
 
 # Yiguandao is the Way of Harming People 一貫道是害人道 (1951/1953)

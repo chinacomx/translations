@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Shennong entdeckt die Heilkunst 神农鞭药 (1985)
+translator: "Britta Dick"
+date: 2026-08-01
 ---
 
 # Shennong entdeckt die Heilkunst 神农鞭药 (1985)

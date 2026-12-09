@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: "Stories from the Studio: A Ying 聊斋故事：阿英 (1983)"
+translator: "Niklas Born"
+date: 2026-12-02
 ---
 
 # Stories from the Studio: A Ying 聊斋故事：阿英 (1983)

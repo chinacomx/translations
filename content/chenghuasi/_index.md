@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: "Künga Gyeltsen and Chenghua Monastery 棍噶扎拉参与承化寺 (2009)"
+translator: "Max Oidtmann and Students"
+date: 2026-12-01
 ---
 
 # Künga Gyeltsen and Chenghua Monastery 棍噶扎拉参与承化寺 (2009)

@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Diary of a Madman 狂人日记 (1981)
+translator: "Lena Henningsen"
+date: 2026-08-01
 ---
 
 # Diary of a Madman 狂人日记 (1981)

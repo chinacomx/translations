@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Bethune 白求恩 (1973) & Doctor Bethune 白求恩大夫 (1979)
+translator: "Lena Henningsen and Ayiguzaili Aboduaini"
+date: 2026-01-15
 ---
 
 # Bethune 白求恩 (1973) & Doctor Bethune 白求恩大夫 (1979)

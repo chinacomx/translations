@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Lei Feng's Youth Years 雷锋的少年时代 (1973)
+translator: "Astrid Y. Xiao, Jiu Song, and Aijia Zhang"
+date: 2025-06-01
 ---
 
 # Lei Feng's Youth Years 雷锋的少年时代 (1973)

@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Geschichten über Lu Xun und Junge Leute 鲁迅和青年的故事 (1976)
+translator: "Dominik Weihrauch, Johannes Nentwig, Carolina Franke, Carla Nikolaus"
+date: 2024-02-21
 ---
 
 # Geschichten über Lu Xun und Junge Leute: Lu Xun und die chinesische Holzschnitt Bewegung 鲁迅和青年的故事

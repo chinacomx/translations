@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Mermaid 人鱼 (1982)
+translator: "Damian Mandzunowski"
+date: 2026-03-01
 ---
 
 # Mermaid 人鱼 (1982)

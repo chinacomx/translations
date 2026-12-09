@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Nezha Wreaks Havoc in the East Sea 哪吒闹东海 (1985)
+translator: "Jinyi Zhu"
+date: 2026-03-09
 ---
 
 # Nezha Wreaks Havoc in the East Sea 哪吒闹东海 (1985)

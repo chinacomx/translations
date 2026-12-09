@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Are you a Communist? 你是共产党员吗 (1981)
+translator: "Damian Mandzunowski"
+date: 2026-03-09
 ---
 
 # Are you a Communist? 你是共产党员吗 (1981)

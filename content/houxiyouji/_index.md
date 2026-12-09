@@ -2,6 +2,8 @@
 bookCollapseSection: true
 type: docs
 title: Nach der Reise in den Westen 后西游记 (1989)
+translator: "Students, supervised by Yun-Jou Chen"
+date: 2026-03-12
 ---
 
 # Nach der Reise in den Westen 后西游记 (1989)
