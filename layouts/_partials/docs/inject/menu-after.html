@@ -1,0 +1,17 @@
+<script>
+(function () {
+  const path = window.location.pathname.replace(/\/$/, "");
+  document.querySelectorAll(".book-menu a").forEach((a) => {
+    const href = new URL(a.href, window.location.origin).pathname.replace(/\/$/, "");
+    if (href === path) {
+      a.classList.add("active");
+      let el = a.parentElement;
+      while (el && !el.classList.contains("book-menu")) {
+        const toggle = el.querySelector(":scope > input.toggle");
+        if (toggle) toggle.checked = true;
+        el = el.parentElement;
+      }
+    }
+  });
+})();
+</script>
