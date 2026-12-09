@@ -1,7 +1,4 @@
-{{- $isSection := eq .Kind "section" -}}
-{{- $isPage := eq .Kind "page" -}}
-
-{{- if $isSection -}}
+{{- if eq .Kind "section" -}}
   {{- $pdfFile := printf "%s_introduction.pdf" .Section -}}
   {{- if fileExists (printf "static/pdfs/%s" $pdfFile) -}}
 <div class="pdf-intro-bar no-print">
@@ -20,17 +17,4 @@
   </a>
 </div>
   {{- end -}}
-{{- end -}}
-
-{{- if $isPage -}}
-<style>
-  @media print { @page { size: A4 landscape; margin: 10mm 12mm 10mm 12mm; } }
-</style>
-
-<header class="print-only print-masthead print-masthead--plate" data-plate-url="{{ .Permalink }}">
-  <div class="print-masthead-meta">
-    <span class="print-plate-work">{{ with .CurrentSection }}{{ .Title }}{{ end }}</span>
-    <span class="print-plate-page">{{ .Title }}</span>
-  </div>
-</header>
 {{- end -}}

@@ -21,7 +21,7 @@
 <title>Page 67 | ChinaComx: Translations</title>
 <link rel="manifest" href="/translations/manifest.json">
 <link rel="icon" href="/translations/favicon.png" type="image/x-icon">
-<link rel="stylesheet" href="/translations/book.min.3fe5db3117cb2e5a4f8b649652126f5c61328b6aa3de4228b5f10464f8af46f4.css" integrity="sha256-P&#43;XbMRfLLlpPi2SWUhJvXGEyi2qj3kIotfEEZPivRvQ=" crossorigin="anonymous"><!--
+<link rel="stylesheet" href="/translations/book.min.a6489864f9156187b88057308ebf8d792d9986dc2bcf8d5a9cc488516337d876.css" integrity="sha256-pkiYZPkVYYe4gFcwjr&#43;NeS2Zhtwrz41anMSIUWM32HY=" crossorigin="anonymous"><!--
 Made with Book Theme
 https://github.com/alex-shpak/hugo-book
 -->
@@ -76,7 +76,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-d90aa8583f2c5b52fe10d9342f8afc44" class="toggle" checked />
+    <input type="checkbox" id="section-d90aa8583f2c5b52fe10d9342f8afc44" class="toggle"  />
     <label for="section-d90aa8583f2c5b52fe10d9342f8afc44" class="flex">
       <a href="/translations/aying/" class="flex-auto ">Stories from the Studio: A Ying 聊斋故事：阿英 (1983)</a>
     </label>
@@ -118,7 +118,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/translations/aying/b_brief-introduction/" class="active">Brief Introduction</a>
+    <a href="/translations/aying/b_brief-introduction/" class="">Brief Introduction</a>
   
 
         </li>
@@ -21605,16 +21605,7 @@ https://github.com/alex-shpak/hugo-book
  
       </header>
 
-      <style>
-  @media print { @page { size: A4 landscape; margin: 10mm 12mm 10mm 12mm; } }
-</style>
-
-<header class="print-only print-masthead print-masthead--plate" data-plate-url="http://localhost:1313/translations/aying/b_page-67/">
-  <div class="print-masthead-meta">
-    <span class="print-plate-work">Stories from the Studio: A Ying 聊斋故事：阿英 (1983)</span>
-    <span class="print-plate-page">Page 67</span>
-  </div>
-</header>
+      
       
   <article class="markdown book-article"><p><img src="/translations/images/aying/aying_071.jpg" alt="aying page"  /></p>
 <div class="book-columns book-columns-0 ">
@@ -21625,15 +21616,7 @@ https://github.com/alex-shpak/hugo-book
 </div>
 </article>
  
-      <footer class="print-only print-colophon print-colophon--plate"><div class="print-meta-grid">
-    <div class="print-citation-block">
-      <div class="print-label">How to Cite</div>
-      <p class="print-citation">Stories from the Studio: A Ying 聊斋故事：阿英 (1983), Page 67. Translated by Niklas Born. In <em>ChinaComx: Chinese Comics in Translation</em>, Heidelberg University, 2 December 2026. http://localhost:1313/translations/aying/b_page-67/ (accessed <span class="print-access-date"></span>).</p>
-      <p class="print-license">
-        <strong>Terms of Use &amp; Funding:</strong> Archival scans are provided for non-commercial educational and research purposes only. Transcriptions, translations, and commentary © ChinaComx Project (CATS, Heidelberg University), funded by the European Research Council (ERC, Grant Agreement No. 101088049).
-      </p>
-    </div><div class="print-qr print-qr--small" data-qr-url="http://localhost:1313/translations/aying/b_page-67/" aria-hidden="true"></div></div>
-</footer>
+      
 
       <footer class="book-footer">
         
@@ -21726,7 +21709,8 @@ https://github.com/alex-shpak/hugo-book
 <div class="floating-controls" role="region" aria-label="Reading controls">
   <button id="btn-text-decrease" type="button" aria-label="Decrease text size">A−</button>
   <button id="btn-text-increase" type="button" aria-label="Increase text size">A+</button>
-  <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode">☽</button><button id="btn-save-pdf-float" type="button" data-pdf-trigger title="Save page as PDF" aria-label="Save page as PDF">PDF</button><button id="btn-back-to-top" type="button" aria-label="Back to Top" style="display: none; font-size: 1em;">↑ Top</button>
+  <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode">☽</button>
+  <button id="btn-back-to-top" type="button" aria-label="Back to Top" style="display: none; font-size: 1em;">↑ Top</button>
 </div>
 
 
@@ -21966,12 +21950,6 @@ https://github.com/alex-shpak/hugo-book
     return parts.length > 1 ? parts[0] : "general";
   }
 
-  function getWorkLabel(item) {
-    if (WORK_TITLES[item.work]) return WORK_TITLES[item.work];
-    if (item.work === "general") return "General / Overview";
-    return item.parent || item.work;
-  }
-
   async function loadIndex() {
     if (searchIndex) return searchIndex;
     resultsEl.innerHTML = '<p class="adv-search-hint">Loading search index…</p>';
@@ -22137,156 +22115,15 @@ https://github.com/alex-shpak/hugo-book
 
   
 
-  const pdfTriggers = document.querySelectorAll("[data-pdf-trigger]");
-  const isPlatePage = !!document.querySelector(".print-masthead--plate");
-  const isIntroPage = !!document.querySelector(".print-masthead--intro");
-
-  let qrLibLoaded = false;
-  function loadQrLib() {
-    if (qrLibLoaded || window.qrcode) return Promise.resolve();
-    return new Promise((resolve) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
-      s.async = true;
-      s.onload = () => { qrLibLoaded = true; resolve(); };
-      s.onerror = () => resolve();
-      document.head.appendChild(s);
-    });
+  const introPdfBar = document.querySelector(".pdf-intro-bar");
+  const articleEl = document.querySelector(".book-article");
+  if (introPdfBar && articleEl) {
+    const datePara = Array.from(articleEl.querySelectorAll("p")).find(
+      (el) => /text-align\s*:\s*right/i.test(el.getAttribute("style") || "")
+    );
+    const anchor = datePara || articleEl.querySelector("hr") || articleEl.querySelector("h1");
+    if (anchor) anchor.insertAdjacentElement("afterend", introPdfBar);
   }
-
-  function renderQrCodes() {
-    if (!window.qrcode) return;
-    document.querySelectorAll(".print-qr[data-qr-url]").forEach((el) => {
-      if (el.dataset.qrRendered) return;
-      try {
-        const qr = window.qrcode(0, "M");
-        qr.addData(el.dataset.qrUrl);
-        qr.make();
-        el.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
-        el.dataset.qrRendered = "1";
-      } catch (_) {}
-    });
-  }
-
-  function fillAccessDates() {
-    const today = new Date().toLocaleDateString("en-GB", {
-      day: "numeric", month: "long", year: "numeric"
-    });
-    document.querySelectorAll(".print-access-date").forEach((el) => {
-      el.textContent = today;
-    });
-  }
-
-  let savedTitle = null;
-  let plateRestore = null;
-
-  function preparePrintDOM() {
-    fillAccessDates();
-    renderQrCodes();
-
-    
-    if (isIntroPage) {
-      const article = document.querySelector(".book-article");
-      if (article) {
-        article.querySelectorAll("h2, h3").forEach((h) => {
-          if (/read the translated/i.test(h.textContent)) {
-            h.classList.add("print-hide");
-            let next = h.nextElementSibling;
-            while (next && !next.classList.contains("footnotes") && !next.classList.contains("print-colophon")) {
-              if (next.tagName === "DL" || next.tagName === "UL" || next.classList.contains("book-section")) {
-                next.classList.add("print-hide");
-              }
-              next = next.nextElementSibling;
-            }
-          }
-        });
-      }
-    }
-
-    
-    if (isPlatePage && !plateRestore) {
-      const article = document.querySelector(".book-article");
-      const masthead = article?.querySelector(".print-masthead--plate");
-      const colophon = article?.querySelector(".print-colophon--plate");
-      if (article && masthead && colophon) {
-        const between = [];
-        let node = masthead.nextSibling;
-        while (node && node !== colophon) {
-          between.push(node);
-          node = node.nextSibling;
-        }
-
-        const grid = document.createElement("div");
-        grid.className = "plate-grid";
-        const mediaCol = document.createElement("div");
-        mediaCol.className = "plate-media";
-        const textCol = document.createElement("div");
-        textCol.className = "plate-text";
-
-        let imgCount = 0;
-        between.forEach((n) => {
-          const hasImg = n.nodeType === 1 && (n.tagName === "IMG" || n.querySelector?.("img"));
-          if (hasImg) {
-            imgCount += n.tagName === "IMG" ? 1 : n.querySelectorAll("img").length;
-            mediaCol.appendChild(n);
-          } else if (n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())) {
-            textCol.appendChild(n);
-          }
-        });
-
-        if (imgCount > 1) mediaCol.classList.add("plate-media--multi");
-
-        if (imgCount > 0) {
-          const credit = document.createElement("div");
-          credit.className = "plate-image-credit";
-          credit.textContent = `Scan for research & teaching only · ChinaComx (Heidelberg University) · ${masthead.dataset.plateUrl || window.location.href}`;
-          mediaCol.appendChild(credit);
-        }
-
-        if (mediaCol.children.length) grid.appendChild(mediaCol);
-        if (textCol.children.length) grid.appendChild(textCol);
-        article.insertBefore(grid, colophon);
-
-        plateRestore = () => {
-          between.forEach((n) => article.insertBefore(n, colophon));
-          grid.remove();
-          plateRestore = null;
-        };
-      }
-    }
-  }
-
-  function cleanupPrintDOM() {
-    if (plateRestore) plateRestore();
-    if (savedTitle !== null) {
-      document.title = savedTitle;
-      savedTitle = null;
-    }
-  }
-
-  function makePdfFilename() {
-    const parts = window.location.pathname
-      .replace(/^\/translations\//, "")
-      .replace(/\/$/, "")
-      .split("/")
-      .filter(Boolean);
-    if (parts.length === 1) return `ChinaComx_${parts[0]}_Introduction`;
-    if (parts.length >= 2) return `ChinaComx_${parts[0]}_${parts[1]}`;
-    return "ChinaComx_Translation";
-  }
-
-  window.addEventListener("beforeprint", preparePrintDOM);
-  window.addEventListener("afterprint", cleanupPrintDOM);
-
-  pdfTriggers.forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      await loadQrLib();
-      preparePrintDOM();
-      savedTitle = document.title;
-      document.title = makePdfFilename();
-      window.print();
-    });
-  });
 })();
 </script>
 </body>

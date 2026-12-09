@@ -388,7 +388,7 @@ body.dark-mode {
 }
 
 /* =========================================================
-   SAVE AS PDF — SCREEN BUTTONS & PRINT PUBLICATION STYLES
+   SAVE AS PDF — SCREEN BUTTONS & ARCHIVAL PLATE PRINT CSS
    ========================================================= */
 .print-only {
   display: none;
@@ -397,18 +397,21 @@ body.dark-mode {
 .pdf-intro-bar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 0.75rem;
+  margin-top: 0.35rem;
+  margin-bottom: 1.25rem;
 }
 
+a.btn-save-pdf,
+a.btn-save-pdf:visited,
 .btn-save-pdf {
-  text-decoration: none !important;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.85rem;
   font-size: 0.85rem;
   font-weight: 500;
-  color: inherit;
+  color: #1a1a1a !important;
+  text-decoration: none !important;
   background: transparent;
   border: 1px solid rgba(128, 128, 128, 0.4);
   border-radius: 4px;
@@ -416,19 +419,25 @@ body.dark-mode {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: rgba(128, 128, 128, 0.1);
-    border-color: rgba(128, 128, 128, 0.7);
+    background: rgba(198, 24, 38, 0.06);
+    border-color: #c61826;
   }
 }
 
+body.dark-mode a.btn-save-pdf,
+body.dark-mode a.btn-save-pdf:visited {
+  color: #e8e6e3 !important;
+}
+
 @media print {
-  /* Force clean print palette even if Dark Mode is active */
   html,
   body,
   body.dark-mode,
   body.light-mode {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
-    color: #111111 !important;
+    color: #1a1a1a !important;
     --cc-font-scale: 1 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -448,24 +457,62 @@ body.dark-mode {
   }
 
   main.container,
-  .book-page,
-  .book-article {
+  .book-page {
     display: block !important;
-    max-width: 100% !important;
-    width: 100% !important;
+    max-width: none !important;
+    width: 297mm !important;
+    height: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Locked single-page A4 landscape archival canvas */
+  .book-article {
+    box-sizing: border-box !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    padding: 10mm 14mm 9mm 14mm !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    font-family: "Georgia", "Songti SC", "STSong", serif;
+    color: #1a1a1a;
   }
 
   .print-only {
     display: block !important;
   }
 
-  /* ---- Shared Academic Masthead ---- */
-  .print-masthead {
-    border-bottom: 0.75pt solid #222;
+  /* ---- Top Masthead (matches Typst Intro PDFs) ---- */
+  .print-masthead--plate {
+    flex: 0 0 auto;
     padding-bottom: 2.5mm;
-    margin-bottom: 6mm;
+    margin-bottom: 4.5mm;
+    border-bottom: 1.5pt solid #c61826;
+    box-shadow: 0 0.7mm 0 0 #ffffff, 0 1.1mm 0 0 #590d08;
+    font-family: "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+  }
+
+  .print-masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+    margin-bottom: 1.5mm;
+  }
+
+  .print-brand {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #590d08;
+  }
+
+  .print-institution {
+    font-size: 7pt;
+    color: #666666;
   }
 
   .print-masthead-meta {
@@ -473,97 +520,41 @@ body.dark-mode {
     justify-content: space-between;
     align-items: baseline;
     gap: 8mm;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    font-size: 8pt;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #444;
   }
 
   .print-plate-work {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 600;
-    font-size: 9pt;
-    color: #111;
+    font-family: "Georgia", "Songti SC", serif;
+    font-size: 11pt;
+    font-weight: 700;
+    color: #111111;
   }
 
   .print-plate-page {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #c61826;
     white-space: nowrap;
-    font-weight: 600;
-    color: #333;
   }
 
-  /* ---- Spot 1: Intro Article (A4 Portrait) ---- */
-  .book-article {
-    font-family: "Georgia", "Noto Serif", "Songti SC", "STSong", serif;
-    font-size: 10.5pt;
-    line-height: 1.5;
-    color: #111;
-
-    h1 {
-      font-size: 17pt;
-      line-height: 1.25;
-      margin: 0 0 3mm 0;
-      font-weight: 700;
-      color: #000;
-    }
-
-    h2 {
-      font-size: 12.5pt;
-      margin: 6mm 0 2.5mm 0;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    h3 {
-      font-size: 11pt;
-      margin: 4.5mm 0 2mm 0;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    p {
-      margin: 0 0 3mm 0;
-      text-align: justify;
-      orphans: 3;
-      widows: 3;
-    }
-
-    a {
-      color: #111 !important;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    hr {
-      border: none;
-      border-top: 0.5pt solid #aaa;
-      margin: 3.5mm 0;
-    }
-
-    .footnotes {
-      margin-top: 6mm;
-      padding-top: 3mm;
-      border-top: 0.5pt solid #999;
-      font-size: 8.8pt;
-      line-height: 1.4;
-    }
-  }
-
-  /* ---- Spot 2: Single Comic Plate (A4 Landscape) ---- */
+  /* ---- Middle 2-Column Archival Plate Grid ---- */
   .plate-grid {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
+    grid-template-columns: 1.38fr 1fr;
     column-gap: 8mm;
     align-items: start;
-    margin-bottom: 4mm;
+    overflow: hidden;
   }
 
   .plate-media {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
+    max-height: 100%;
 
     p {
       margin: 0 !important;
@@ -573,38 +564,40 @@ body.dark-mode {
     img {
       display: block;
       max-width: 100%;
-      max-height: 136mm;
+      max-height: 128mm;
       width: auto;
       height: auto;
       object-fit: contain;
-      border: 0.5pt solid #ccc;
+      border: 0.5pt solid #d8d0c2;
       padding: 1.5mm;
-      background: #fff;
+      background: #ffffff;
     }
 
     &.plate-media--multi {
       gap: 2.5mm;
 
       img {
-        max-height: 66mm;
+        max-height: 61mm;
       }
     }
   }
 
   .plate-image-credit {
-    margin-top: 1.8mm;
+    margin-top: 2mm;
     width: 100%;
     text-align: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    font-size: 6.8pt;
-    color: #555;
+    font-family: "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+    font-size: 6.5pt;
+    color: #666666;
     line-height: 1.3;
     word-break: break-all;
   }
 
   .plate-text {
     font-size: 9.5pt;
-    line-height: 1.45;
+    line-height: 1.5;
+    max-height: 100%;
+    overflow: hidden;
 
     .book-columns {
       display: flex !important;
@@ -620,73 +613,40 @@ body.dark-mode {
         padding: 0 !important;
 
         + div {
-          border-top: 0.5pt solid #ccc;
+          border-top: 0.5pt solid #e3ddd2;
           padding-top: 3.5mm !important;
         }
       }
     }
 
     p {
+      margin: 0 0 2.5mm 0;
       text-align: left;
-      margin-bottom: 2.2mm;
+    }
+
+    a {
+      color: #590d08 !important;
+      text-decoration: none;
     }
   }
 
-  /* ---- Colophon, QR Code & Citation ---- */
-  .print-colophon {
-    margin-top: 6mm;
-    padding-top: 3.5mm;
-    border-top: 0.75pt solid #222;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  }
-
+  /* ---- Bottom Sand Colophon (matches Typst Intro PDFs) ---- */
   .print-colophon--plate {
-    margin-top: 3mm;
-    padding-top: 2.5mm;
-  }
-
-  .print-read-online {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6mm;
-    padding: 3.5mm 4mm;
-    margin-bottom: 4mm;
-    border: 0.5pt solid #bbb;
-    background: #fafafa;
-  }
-
-  .print-read-online-text {
-    font-size: 8.5pt;
-    line-height: 1.4;
-
-    p {
-      margin: 0.8mm 0 1mm 0;
-      text-align: left;
-    }
-  }
-
-  .print-label {
-    font-size: 7.2pt;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #333;
-    margin-bottom: 1mm;
-  }
-
-  .print-url {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 7.8pt;
-    word-break: break-all;
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 3mm 4mm;
+    background: #faf8f4;
+    border-top: 1.5pt solid #c61826;
+    border-bottom: 0.6pt solid #590d08;
+    border-left: 0.5pt solid #e3ddd2;
+    border-right: 0.5pt solid #e3ddd2;
+    font-family: "Helvetica Neue", Arial, "PingFang SC", sans-serif;
   }
 
   .print-meta-grid {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     gap: 5mm;
   }
 
@@ -694,52 +654,44 @@ body.dark-mode {
     flex: 1;
   }
 
+  .print-label {
+    font-size: 6.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #590d08;
+    margin-bottom: 0.6mm;
+  }
+
+  .print-label--sub {
+    margin-top: 1.8mm;
+  }
+
   .print-citation {
-    font-size: 7.8pt;
-    line-height: 1.4;
-    margin: 0 0 1.8mm 0 !important;
+    font-size: 7.4pt;
+    line-height: 1.38;
+    margin: 0 !important;
     text-align: left !important;
-    color: #222;
+    color: #222222;
   }
 
   .print-license {
-    font-size: 7pt;
-    line-height: 1.35;
+    font-size: 6.6pt;
+    line-height: 1.32;
     margin: 0 !important;
     text-align: left !important;
-    color: #555;
+    color: #555555;
   }
 
-  .print-qr {
+  .print-qr--small {
     flex: 0 0 auto;
-    width: 22mm;
-    height: 22mm;
+    width: 16mm;
+    height: 16mm;
 
     svg {
       display: block;
       width: 100%;
       height: 100%;
     }
-
-    &.print-qr--small {
-      width: 14mm;
-      height: 14mm;
-    }
   }
-}
-/* Override hugo-book blue link color on the PDF download button */
-a.btn-save-pdf,
-a.btn-save-pdf:visited {
-  color: #1a1a1a !important;
-  text-decoration: none !important;
-}
-
-body.dark-mode a.btn-save-pdf,
-body.dark-mode a.btn-save-pdf:visited {
-  color: #e8e6e3 !important;
-}
-
-.pdf-intro-bar {
-  margin-top: 0.35rem;
-  margin-bottom: 1.25rem;
 }
