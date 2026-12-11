@@ -41,7 +41,7 @@ cat <<'EOF' > scripts/intro_template.typ
     header: context {
       let pg = counter(page).get().first()
       if pg > 1 {
-        set text(size: 8.5pt, fill: luma(85), font: ("New Computer Modern", "Songti SC", "Kohinoor Devanagari"))
+        set text(size: 8.5pt, fill: luma(85), font: ("New Computer Modern", "Songti SC", "Noto Serif CJK SC", "Kohinoor Devanagari", "Noto Serif Devanagari"))
         if calc.even(pg) {
           grid(
             columns: (auto, 1fr),
@@ -82,7 +82,7 @@ cat <<'EOF' > scripts/intro_template.typ
   )
 
   set text(
-    font: ("New Computer Modern", "Songti SC", "Kohinoor Devanagari"),
+    font: ("New Computer Modern", "Songti SC", "Noto Serif CJK SC", "Kohinoor Devanagari", "Noto Serif Devanagari"),
     size: 10.5pt,
     fill: luma(25),
     lang: "en",

@@ -42,6 +42,23 @@ jobs:
           sudo cp -r dart-sass/* /usr/local/bin/
           rm -rf dart-sass*
 
+      - name: Setup Typst & Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-core
+          curl -fsSL https://typst.community/typst-install/install.sh | sh
+          echo "$HOME/.typst/bin" >> "$GITHUB_PATH"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Introduction PDFs
+        run: |
+          python3 -m pip install --quiet pyyaml segno markdown-it-py
+          python3 scripts/build_intro_pdfs.py
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
