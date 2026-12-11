@@ -1,148 +1,103 @@
-# Comics
+# ChinaComx: Chinese Comics in Translation
 
-This repo contains the webpage for translation and source images of the lianhuanhua comics.
-It is built based on the [Comics](https://github.com/readchina/comics/tree/main) repository.
+This repository contains the website, translations, transcriptions, and source images for **ChinaComx: Chinese Comics in Translation** (Heidelberg University, ERC Grant Agreement No. 101088049). It is built on the [READCHINA Comics](https://github.com/readchina/comics/tree/main) repository using Hugo and the [hugo-book](https://github.com/alex-shpak/hugo-book) theme.
 
-## Requirements
+## 1. One-Time Setup (New Contributors)
 
-- [Hugo (extended)](https://gohugo.io)
-- [pandoc](https://pandoc.org)
+You only need to do these steps once on your computer.
 
-## Installation
+### Step 1: Install the required tools
 
-These steps are only required once, to install the requirements on your local machine:
+**On macOS** (open **Terminal**):
+```bash
+brew install hugo pandoc typst
+python3 -m pip install pyyaml segno markdown-it-py
+```
+
+**On Windows** (open **PowerShell** or **Command Prompt**):
+
+```powershell
+winget install Hugo.Hugo.Extended JohnMacFarlane.Pandoc Typst.Typst Python.Python.3.12
+python -m pip install pyyaml segno markdown-it-py
+```
+
+*(After running `winget`, close and reopen PowerShell so Windows recognizes the new commands.)*
+
+* **Hugo (extended):** builds and previews the website locally.
+* **Pandoc:** converts Word (`.docx`) files into Markdown.
+* **Typst & Python packages:** compile the downloadable academic PDFs for each introduction (`New Computer Modern` is built directly into Typst, so PDFs render identically on macOS and Windows).
+
+### Step 2: Clone the repository in GitHub Desktop
+
+1. Open **GitHub Desktop** and sign in to your GitHub account.
+2. Go to **File → Clone Repository…** (or click **Clone a repository from the Internet**).
+3. Select **`chinacomx/translations`**, choose where to save it on your computer (e.g., `Documents/GitHub/translations`), and click **Clone**.
+4. GitHub Desktop will automatically download both the repository and its `hugo-book` theme submodule.
+
+*(If you ever see a blank page when previewing locally, open the repository folder in Terminal/PowerShell and run `git submodule update --init --recursive`.)*
+
+## 2. Previewing the Site Locally
+
+Before publishing any new translation or edit, preview the website on your computer:
+
+1. In **GitHub Desktop**, press **`Ctrl + ~`** (Windows) or **`⌘ + ~`** (macOS)—or click **Repository → Open in Terminal / Command Prompt**.
+2. Run:
 
 ```bash
-brew install pandoc hugo
+hugo server -D
 ```
 
-## Getting the Sources
+3. Open **[http://localhost:1313/translations/](http://localhost:1313/translations/)** in your browser.
+4. Any edits you save to Markdown files will reload automatically in the browser.
+5. Press **`Ctrl + C`** in the terminal window when you are done.
 
-Before you can get local copy of the webpage up and running on your machine you need to clone this repo. The [hugo-book theme](https://github.com/alex-shpak/hugo-book) is installed as a submodule.
+## 3. Adding a New Translation
 
-```bash
-git clone --recurse-submodules --remote-submodules https://github.com/readchina/comics.git
+**Naming rule:** Never use spaces in folder or file names. Use a short lowercase pinyin or English slug (e.g., `zhufu`, `aying`, `lichangkuan`, not `zhu fu`).
+
+### Step A: Add the Images
+
+Create a folder inside `static/images/<slug>/` and place all scans there:
+
+```text
+static/
+└── images/
+    └── new-comic/
+        ├── 0001.jpg   <-- The numeric-first image is automatically used as the PDF cover
+        ├── 0002.jpg
+        └── ...
 ```
 
-If you forgot to include the submodule flags when cloning the repo run the following:
+### Step B: Create the Content Folder & `_index.md`
 
-```
-git submodule update --init
-```
+Create a folder directly inside `content/` (e.g., `content/new-comic/`), and create **`_index.md`** inside it for the introduction, translation notes, and references.
 
-within the submodule we are on the `master` branch now.
+Every `_index.md` **must** start with this YAML header:
 
-## Building
-
-Once a new translation has been added (and with any other update to the website as well), we need to make sure that the site renders correctly. To do so, we first try it out in a local dev version build. This is done by opening the branch/repo in terminal and running:
-
-```bash
-hugo server -D  
-```
-
-(`-D` will also build drafts)
-
-You should see something like this:
-
-```bash
-
-                   | EN   
--------------------+------
-  Pages            |  57  
-  Paginator pages  |   0  
-  Non-page files   |   0  
-  Static files     | 218  
-  Processed images |   0  
-  Aliases          |  11  
-  Sitemaps         |   1  
-  Cleaned          |   0  
-
-Built in 150 ms
-Watching for changes in /Users/hal1000/Documents/GitHub/translations/{archetypes,content,static,themes}
-Watching for config changes in /Users/hal1000/Documents/GitHub/translations/hugo.toml
-Environment: "development"
-Serving pages from memory
-Running in Fast Render Mode. For full rebuilds on change: hugo server --disableFastRender
-Web Server is available at http://localhost:1313/ (bind address 127.0.0.1)
-Press Ctrl+C to stop
-```
-
-The page is visible in your browser at [http://localhost:1313/](http://localhost:1313/)
-
-## Contents
-
-As always avoid spaces in file or folder names: ~~`zhu fu/zhu fu Version 2022.md`~~ -> `zhufu/zhufu.md`. You must stick with the project layout of this repo. Contents go into `content/docs/` folder. Create a new folder when adding a comic.
-
-```bash
-mkdir content/docs/new-comic
-```
-
-### Text
-
-Start by saving the word file in the folder you just created. Then use pandoc to convert the original document into markdown.
-
-```bash
-pandoc -s content/docs/new-comic/*.docx --wrap=none  -t markdown -o new-comic/new-comic.md
-```
-
-Each comic needs to be inside a top level folder using the translated title for the comic (no spaces), e.g. `the-watch/_index.md`.
-Each file is then split into:
-- `_index.md` (contains the introduction and references)
-- `A-translation-notes.md`
-  - `B-front-and-back-cover.md`
-  - `B-frontmatter.md`
-  - `B-page-XX.md`
-
-The basic template for a translation page has changed in recent hugo/markdown updates. The theme now no longer uses the `<--->` separator. Instead, the columns shortcode automatically transforms a standard Markdown list into columns (up to 3). 
-
-Here is how the template should look like now:
-
-
-```md
+```yaml
 ---
-title: Page XX
+title: "English Title 中文标题 (Year)"
+date: 2026-12-01
+translator: "Translator Name(s)"
+intro_author: "Intro Author Name"    # Optional: only needed if different from translator
+cover: "/images/new-comic/0001.jpg"  # Optional: overrides the auto-detected cover image
+bookCollapseSection: true
 ---
-
-![biao front](/images/biao/seifert0726_biao_00ZZ_0XX.jpg)
-
-{{% columns %}}
-- Left column content: source text in Chinese
-- Right column content: translation text
-{{% /columns %}}
-
 ```
 
-You will also notice, that the way the template handles images now also changed from relative links to absolute links:
+* **`title`**: Used for the page heading, PDF title, citation, and **alphabetical ordering** in the left sidebar.
+* **`date`**: Shown in the PDF masthead and "How to Cite" block (`YYYY-MM-DD`).
+* **`translator`**: Credited in the PDF title block and citation.
+* **`intro_author`** *(optional)*: Use when the introduction author differs from the translation team (e.g., an instructor introducing a student translation). If omitted, `translator` is credited for both *Introduction & Translation*.
+* **`cover`** *(optional)*: By default, the PDF builder automatically uses the **numeric-first image** in `static/images/<slug>/`. Only add `cover:` if you want to specify a different image path or URL.
 
-```md
-old: ![alt text](./../../../images/bethune/bethune1973/bethune1973_006.jpg)
+### Step C: Create the Pages for Each Panel/Page
 
-new: ![alt text](/images/bethune/bethune1973/bethune1973_006.jpg)
-```
+Inside `content/new-comic/`, create one Markdown file per comic page (e.g., `A-translation-notes.md`, `B-front-and-back-cover.md`, `B-page-01.md`, `B-page-02.md`, …).
 
-So, to sum up, here is an example page the way we would write it in the old format:
+Use this template for each comic page (always use **absolute** `/images/...` paths and the **bullet-list** `{{% columns %}}` format):
 
-```md
----
-title: Page 04
----
-
-![bingconglin page](./../../images/bingconglin/bingconglin_05.jpg)
-
-{{< columns >}}
-
-林仙君识冰聪林并非能委以重任之人，便只派冰聪林帮着宫女处理殿内闲杂事。
-
-<--->
-
-The Immortal Lady Lin recognized that Bing Conglin was not someone who could be entrusted with important duties, so she merely assigned her to assist the palace maids with trivial chores within the hall.
-
-{{< /columns >}}
-```
-
-And here it is the way it should look from now on:
-
-```md
+```markdown
 ---
 title: Page 04
 ---
@@ -157,46 +112,67 @@ title: Page 04
 {{% /columns %}}
 ```
 
-Use regex to create the proper markup inside the full `newcomic.md` file.
+## 4. Generating & Updating Introduction PDFs
 
-To create empty template files:
+Introduction PDFs are pre-compiled static files stored in `static/pdfs/<slug>_introduction.pdf`. Clicking **Download Introduction (PDF)** on the website downloads this file directly—it is **not** generated on the fly.
 
-```bash
-touch B-page-{01..78}.md     
-```
-
-Then copy each page/panel into the new file.
-
-
-### Images
-
-Images go inside a folder with the comic name inside `static/images`:
+**Whenever you add a new `_index.md` OR edit an existing introduction**, regenerate its PDF before committing:
 
 ```bash
-static
-└── images
-    ├── biao
-    │   ├── seifert0726_biao_0001_0.jpg
-    │   ├── seifert0726_biao_0003_0.jpg
-    │   ├── …
-    └── niqiu
-        ├── seifert0397_nqkg_0001_0.jpg
-        ├── seifert0397_nqkg_0003_0.jpg
-        ├── …
+# macOS: build or update a single introduction PDF
+python3 scripts/build_intro_pdfs.py <slug>
+
+# Windows: build or update a single introduction PDF
+python scripts/build_intro_pdfs.py <slug>
+
+# Example:
+python3 scripts/build_intro_pdfs.py aying
+
+# Rebuild all introduction PDFs at once
+python3 scripts/build_intro_pdfs.py
+
 ```
 
-To include images in your markdown use:
+Once `static/pdfs/<slug>_introduction.pdf` exists, the **Download Introduction (PDF)** button automatically appears below the date line on that translation's page.
 
-```md
- ![biao cover](/images/biao/seifert0726_biao_0001_0.jpg)
-```
+## 5. Updating an Existing Translation (Quick Checklist)
 
-## Deployment
+1. **Pull** the latest changes in GitHub Desktop and create a new branch (see Section 6).
+2. Edit the Markdown files in `content/<slug>/`.
+3. **If you edited `_index.md`:** re-run `python3 scripts/build_intro_pdfs.py <slug>` (or `python ...` on Windows) so the downloadable PDF stays up to date. *(If you only edited panel pages like `B-page-04.md`, you do not need to rebuild the PDF.)*
+4. Preview locally with `hugo server -D`, then commit and open a Pull Request.
 
-Deployments is fully automated on GitHub Actions. In cases where you need to debug the build, run:
+## 6. Saving & Publishing Your Changes (GitHub Desktop)
 
-```bash
-hugo
-```
+Deployment is fully automated via GitHub Actions whenever changes are merged into `main`. Use **GitHub Desktop** for all updates:
 
-This will create a `public/` folder containing the compiled webpage. You should delete this folder after debugging as Hugo will not remove its contents before subsequent builds.
+### 1. Get the latest version before you start
+
+1. Open **GitHub Desktop** and make sure `translations` is selected in the top-left (**Current Repository**).
+2. Make sure **Current Branch** is set to `main`.
+3. Click **Fetch origin** (top-right). If updates are available, click **Pull origin** to download them to your computer.
+
+### 2. Create a branch for your edits
+
+Instead of editing `main` directly, create a new branch for your translation or update:
+
+1. Click **Current Branch** (top bar) → **New Branch**.
+2. Give it a short, descriptive name without spaces (e.g., `add-aying` or `fix-jia-intro`) and click **Create Branch**.
+
+### 3. Make your local changes
+
+Add or edit files in `content/`, place images in `static/images/`, and regenerate the introduction PDF if `_index.md` was created or modified. Preview everything locally with `hugo server -D`.
+
+### 4. Commit your changes
+
+1. Return to **GitHub Desktop**. All added or edited files appear in the **Changes** list on the left—double-check that your new or updated PDF in `static/pdfs/` is listed and checked.
+2. In the bottom-left **Summary** box, write a brief description of your changes (e.g., `Add translation and intro PDF for aying`).
+3. Click **Commit to `<your-branch-name>**`.
+
+### 5. Push & open a Pull Request (PR)
+
+1. Click **Publish branch** (or **Push origin**) in the top bar to upload your commits to GitHub.
+2. Once pushed, click **Preview Pull Request** → **Create Pull Request** (this opens GitHub in your browser).
+3. Add a short note if needed and click **Create pull request**. Once reviewed and merged into `main`, the live website will update automatically within a couple of minutes.
+
+*(Note: If you ever run `hugo` manually in Terminal/PowerShell to debug a build, it creates a `public/` folder. Delete `public/` before committing so it is not uploaded to GitHub.)*

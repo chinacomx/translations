@@ -538,6 +538,30 @@ def render_blocks(
     return "\n\n".join(out)
 
 
+
+def natural_sort_key(path: Path) -> list:
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.as_posix())]
+
+
+def find_cover_image(slug: str, meta: dict) -> str | None:
+    """Return the numeric-first image in static/images/<slug>/ (or an explicit front-matter override)."""
+    for key in ("cover", "image"):
+        val = meta.get(key)
+        if val:
+            resolved = resolve_image_path(str(val), slug)
+            if resolved:
+                return resolved
+
+    img_dir = STATIC_DIR / "images" / slug
+    if img_dir.is_dir():
+        exts = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+        imgs = [f for f in img_dir.rglob("*") if f.is_file() and f.suffix.lower() in exts]
+        if imgs:
+            imgs.sort(key=natural_sort_key)
+            return "/" + imgs[0].relative_to(ROOT).as_posix()
+
+    return None
+
 def make_short_title(title: str) -> str:
     short = re.sub(r"\s*\(\d{4}[^)]*\)\s*$", "", title).strip()
     return short if len(short) <= 52 else short[:49].rstrip() + "…"
@@ -572,6 +596,9 @@ def build_one(slug: str, md_path: Path) -> Path:
     tokens = MD.parse(body)
     typst_body = render_blocks(tokens, footnotes, slug=slug, cite_author=cite_author)
 
+    cover_resolved = find_cover_image(slug, meta)
+    cover_typ = typst_str(cover_resolved) if cover_resolved else "none"
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_out = OUT_DIR / f"{slug}_introduction.pdf"
 
@@ -592,6 +619,7 @@ def build_one(slug: str, md_path: Path) -> Path:
   pub-date: {typst_str(pub_date)},
   url: {typst_str(url)},
   qr-path: {typst_str("/" + qr_svg.relative_to(ROOT).as_posix())},
+  cover-path: {cover_typ},
 )
 
 {typst_body}
@@ -623,4 +651,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-EOF

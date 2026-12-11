@@ -25,6 +25,7 @@ cat <<'EOF' > scripts/intro_template.typ
   pub-date: "",
   url: "",
   qr-path: none,
+  cover-path: none,
   body,
 ) = {
   let cite-author = if intro-author != "" { intro-author } else { translator }
@@ -36,11 +37,11 @@ cat <<'EOF' > scripts/intro_template.typ
 
   set page(
     paper: "a4",
-    margin: (top: 25mm, bottom: 24mm, left: 26mm, right: 26mm),
+    margin: (top: 25mm, bottom: 24mm, left: 31mm, right: 31mm),
     header: context {
       let pg = counter(page).get().first()
       if pg > 1 {
-        set text(size: 8.5pt, fill: luma(85), font: ("Georgia", "Songti SC", "Kohinoor Devanagari"))
+        set text(size: 8.5pt, fill: luma(85), font: ("New Computer Modern", "Songti SC", "Kohinoor Devanagari"))
         if calc.even(pg) {
           grid(
             columns: (auto, 1fr),
@@ -81,7 +82,7 @@ cat <<'EOF' > scripts/intro_template.typ
   )
 
   set text(
-    font: ("Georgia", "Songti SC", "Kohinoor Devanagari"),
+    font: ("New Computer Modern", "Songti SC", "Kohinoor Devanagari"),
     size: 10.5pt,
     fill: luma(25),
     lang: "en",
@@ -109,10 +110,9 @@ cat <<'EOF' > scripts/intro_template.typ
 
   set quote(block: true)
   show quote.where(block: true): it => block(
-    inset: (left: 14pt, right: 8pt, y: 2pt),
-    stroke: (left: 1.2pt + sand-border),
+    inset: (x: 18pt, y: 2pt),
   )[
-    #set text(size: 9.8pt, fill: luma(45))
+    #set text(size: 9.8pt, fill: luma(30))
     #set par(first-line-indent: 0pt, leading: 0.72em, spacing: 0.9em)
     #it.body
   ]
@@ -145,7 +145,7 @@ cat <<'EOF' > scripts/intro_template.typ
   // Heading hierarchy (levels 2–5), sticky to prevent orphaned headings
   show heading.where(level: 2): it => block(sticky: true, above: 2.1em, below: 0.9em)[
     #set par(first-line-indent: 0pt, justify: false)
-    #text(size: 12.5pt, weight: "bold", fill: oxblood, it.body)
+    #text(size: 12.5pt, weight: "bold", fill: luma(15), it.body)
   ]
 
   show heading.where(level: 3): it => block(sticky: true, above: 1.6em, below: 0.7em)[
@@ -155,7 +155,7 @@ cat <<'EOF' > scripts/intro_template.typ
 
   show heading.where(level: 4): it => block(sticky: true, above: 1.3em, below: 0.5em)[
     #set par(first-line-indent: 0pt, justify: false)
-    #text(size: 10.5pt, weight: "semibold", fill: oxblood, it.body)
+    #text(size: 10.5pt, weight: "semibold", fill: luma(20), it.body)
   ]
 
   show heading.where(level: 5): it => block(sticky: true, above: 1.1em, below: 0.4em)[
@@ -183,8 +183,8 @@ cat <<'EOF' > scripts/intro_template.typ
 
   v(14pt)
 
-  // ---- Title Block ----
-  align(left)[
+  // ---- Title Block + Optional Cover Thumbnail ----
+  let title-col = [
     #set par(leading: 0.55em, justify: false, first-line-indent: 0pt, spacing: 0.45em)
     #text(size: 16.5pt, weight: "bold", fill: luma(12), hyphenate: false)[#title]
     #if intro-author != "" and translator != "" and intro-author != translator {
@@ -196,10 +196,24 @@ cat <<'EOF' > scripts/intro_template.typ
       v(6pt)
       text(size: 10.5pt, style: "italic", fill: luma(45))[Introduction & Translation: #cite-author]
     }
+    #v(10pt)
+    #line(length: 32%, stroke: 0.9pt + heidelberg-red)
   ]
 
-  v(10pt)
-  line(length: 26%, stroke: 0.9pt + heidelberg-red)
+  if cover-path != none {
+    grid(
+      columns: (1fr, 34mm),
+      column-gutter: 14pt,
+      align: (left + top, right + top),
+      title-col,
+      box(stroke: 0.5pt + sand-border, inset: 2pt, fill: white)[
+        #image(cover-path, width: 32mm, height: 42mm, fit: "contain")
+      ],
+    )
+  } else {
+    align(left)[#title-col]
+  }
+
   v(14pt)
 
   // ---- Article Body ----
