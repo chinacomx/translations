@@ -1,8 +1,10 @@
-cat <<'EOF' > scripts/intro_template.typ
 #let heidelberg-red = rgb("#c61826")
 #let oxblood = rgb("#590d08")
 #let sand = rgb("#faf8f4")
 #let sand-border = rgb("#e3ddd2")
+
+#let serif-font = ("New Computer Modern", "Songti SC", "Noto Serif CJK SC", "Kohinoor Devanagari", "Noto Serif Devanagari")
+#let sans-font = ("Helvetica Neue", "Noto Sans", "PingFang SC", "Noto Sans CJK SC")
 
 // Uniform Chicago-style bibliography entry used across all introductions
 #let bib-entry(body) = block(
@@ -41,24 +43,24 @@ cat <<'EOF' > scripts/intro_template.typ
     header: context {
       let pg = counter(page).get().first()
       if pg > 1 {
-        set text(size: 8.5pt, fill: luma(85), font: ("New Computer Modern", "Songti SC", "Noto Serif CJK SC", "Kohinoor Devanagari", "Noto Serif Devanagari"))
+        set text(size: 8pt, fill: luma(85), font: sans-font)
         if calc.even(pg) {
           grid(
             columns: (auto, 1fr),
             align: (left, right),
             [#pg],
-            emph[CHINACOMX · CHINESE COMICS IN TRANSLATION],
+            text(weight: "medium", tracking: 0.06em, fill: oxblood)[CHINACOMX · CHINESE COMICS IN TRANSLATION],
           )
         } else {
           let running = if running-author != "" {
-            running-author + " / " + short-title
+            running-author + " · " + short-title
           } else {
             short-title
           }
           grid(
             columns: (1fr, auto),
             align: (left, right),
-            emph(running),
+            [#running],
             [#pg],
           )
         }
@@ -69,7 +71,7 @@ cat <<'EOF' > scripts/intro_template.typ
     footer: context {
       let pg = counter(page).get().first()
       if pg == 1 {
-        set text(size: 7.5pt, fill: luma(110), font: ("Helvetica Neue", "PingFang SC"))
+        set text(size: 7.5pt, fill: luma(110), font: sans-font)
         line(length: 100%, stroke: 0.4pt + sand-border)
         v(3pt)
         grid(
@@ -82,7 +84,7 @@ cat <<'EOF' > scripts/intro_template.typ
   )
 
   set text(
-    font: ("New Computer Modern", "Songti SC", "Noto Serif CJK SC", "Kohinoor Devanagari", "Noto Serif Devanagari"),
+    font: serif-font,
     size: 10.5pt,
     fill: luma(25),
     lang: "en",
@@ -165,7 +167,7 @@ cat <<'EOF' > scripts/intro_template.typ
 
   // ---- Page 1 Academic Masthead ----
   {
-    set text(font: ("Helvetica Neue", "PingFang SC"))
+    set text(font: sans-font)
     set par(first-line-indent: 0pt, justify: false)
     grid(
       columns: (1fr, auto),
@@ -228,7 +230,7 @@ cat <<'EOF' > scripts/intro_template.typ
     stroke: (top: 1.5pt + heidelberg-red, bottom: 0.6pt + oxblood, left: 0.5pt + sand-border, right: 0.5pt + sand-border),
     fill: sand,
   )[
-    #set text(font: ("Helvetica Neue", "PingFang SC"), fill: luma(35))
+    #set text(font: sans-font, fill: luma(35))
     #set par(justify: false, leading: 0.6em, spacing: 0.65em, first-line-indent: 0pt)
 
     #grid(
@@ -265,6 +267,10 @@ cat <<'EOF' > scripts/intro_template.typ
     #text(size: 7.2pt, fill: luma(75))[
       Translations and transcriptions are licensed under *CC BY-NC-SA 4.0* for non-commercial educational, classroom, and research purposes with proper attribution; reproduction in formal academic publications or for commercial use requires prior written permission. Original Chinese texts and _lianhuanhua_ illustrations remain the intellectual property of their creators and publishers and are provided under educational fair use from the CATS-Seifert Collection at the Centre for Asian and Transcultural Studies (CATS), Heidelberg University. For copyright or attribution inquiries, please contact us via the project website.
     ]
+
+    #v(6pt)
+    #line(length: 100%, stroke: 0.4pt + sand-border)
+    #v(4pt)
+    #text(size: 7pt, fill: luma(95))[PDF created on: #datetime.today().display("[year]-[month]-[day]")]
   ]
 }
-EOF
